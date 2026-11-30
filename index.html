@@ -470,6 +470,113 @@ body.ro #saveFileBtn,body.ro #loadFileBtn,body.ro #submitBtn{display:none}
 .ev-row .val-in:focus{border-bottom-color:var(--ink);outline:none}
 .ev-row .val-in:disabled{opacity:.45}
 .na-cb{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--depth-ink);cursor:pointer;justify-self:start}
+
+/* ===== Mobile polish ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:600px){
+  body{font-size:14.5px;line-height:1.5}
+  /* header band: compact */
+  .band-in{padding:10px 14px 8px}
+  .kicker{font-size:11px;letter-spacing:.4px;text-transform:uppercase;opacity:.85}
+  h1{font-size:19px;line-height:1.15;margin-top:2px}
+  h1 .ko,h1 .ko-h{display:block!important;font-size:12.5px;margin:2px 0 0}
+  .title-row{gap:6px}
+  .tally{gap:12px;font-size:12px;width:100%}
+  .tally b{font-size:18px}
+  .strip{margin-top:8px}
+  .tick,.strip.dense .tick{height:10px;border-radius:1.5px}
+  .tick span{display:none}
+  .strip-legend{font-size:11px;margin-top:4px}
+  #firstCode,#lastCode{display:none}
+  #stripLegend{justify-content:center}
+  html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 120px)}
+  .wrap{padding:14px 12px 90px}
+
+  /* vessel info */
+  .who{font-size:13px}
+  .meta{grid-template-columns:1fr;gap:12px;padding:14px;border-radius:10px}
+  .meta label{font-size:12.5px}
+  .meta input{font-size:16px;padding:10px 12px;border-radius:8px}
+  .meta .period{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+  .meta .period .ymd-wrap{flex:1 1 0;min-width:0}
+  .meta .period .ymd{width:100%!important;font-size:16px;padding:10px 10px;border-radius:8px}
+  .meta .period .ymd-cal{font-size:18px;padding:4px}
+  .meta .period .tilde{flex:none;color:var(--muted)}
+  .sync .btn{padding:11px 12px;font-size:14.5px;border-radius:8px}
+  .sync-row .btn{padding:10px 6px;font-size:13.5px}
+  .ch-select{font-size:16px;padding:11px 12px;border-radius:8px}
+
+  /* filters: one swipeable row */
+  .tools{gap:10px}
+  #filter{display:flex;flex-wrap:nowrap;overflow-x:auto;width:100%;border:0;background:transparent;gap:6px;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  #filter::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
+  #filter button{flex:none;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:7px 13px;font-size:13px;white-space:nowrap}
+  #filter button:last-child{border-right:1px solid var(--line)}
+  #filter button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+  .search{flex:1 1 100%;font-size:16px;padding:10px 12px;border-radius:8px}
+  .tools .toggle{font-size:13px;flex:1 1 100%}
+  .tools .btn .kl{display:block;font-size:11.5px;opacity:.8;margin-top:1px}
+  .tools .btn{flex:1 1 0;min-width:0;white-space:normal;line-height:1.25;font-size:12.5px;padding:8px 8px;border-radius:8px}
+  .chips a{padding:6px 12px}
+
+  /* section heading */
+  .sec-head{flex-wrap:wrap;gap:2px 8px;margin:26px 0 10px}
+  .sec-head h2{font-size:20px;line-height:1.15;flex:1 1 auto;min-width:0}
+  .sec-head .ko-h2{order:3;flex-basis:100%;font-size:13px}
+  .sec-head .ko-h2b{font-size:12px;align-self:center;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+
+  /* question card */
+  .card{border-radius:10px;border-left-width:5px;margin-bottom:12px}
+  .code{padding:14px 14px 0;font-size:20px}
+  .crt{font-size:10.5px;padding:3px 5px}
+  .body{padding:6px 14px 14px}
+  .qt{font-size:17px;line-height:1.25}
+  .qt .ko-in{font-size:13px}
+  .q{font-size:14.5px;line-height:1.5;font-weight:500}
+  .q-ko{font-size:13.5px;line-height:1.55}
+  .badges{gap:6px}
+  .bdg{font-size:11.5px;padding:4px 7px}
+  .badges .vt{font-size:11.5px;flex-basis:100%}
+  .guide,.refq,.to13{font-size:13px}
+
+  /* answer row */
+  .answer{display:grid;grid-template-columns:1fr;gap:12px;padding:12px 0}
+  .answer .field{font-size:12.5px}
+  .result{display:flex;width:100%;border-radius:8px}
+  .result label{flex:1 1 0}
+  .result span{text-align:center;padding:11px 0;font-size:15px}
+  .field input,.field .ric{width:100%;font-size:16px;padding:10px 12px;border-radius:8px}
+
+  /* collapsible sections */
+  details{margin-top:10px}
+  summary{font-size:14px;padding:6px 0;min-height:32px}
+
+  /* evidence rows */
+  .ev-row{gap:10px;padding:9px 6px;border-radius:6px}
+  .ev-row input[type=checkbox]{width:20px;height:20px;margin:1px 0 0}
+  .ev-row .txt{font-size:14px;line-height:1.45}
+  .ev-row .hint,.ev-row .ko{font-size:12.5px}
+  label.val,.ev-row .val.textna{font-size:12.5px;color:var(--muted)}
+  input.val,.ev-row .val-in{font-size:16px;padding:6px 2px}
+  .ev-row .ymd{font-size:16px;padding:8px 10px;width:8.5em;border-radius:6px}
+  .form{font-size:11.5px}
+  .att-btn{font-size:13px;padding:7px 12px}
+
+  /* item remark & reference lists */
+  textarea.remarks{font-size:16px;padding:10px 12px;border-radius:8px;min-height:64px}
+  .ground,.obj{font-size:13px}
+
+  /* chapter remark */
+  .ch-remark{padding:16px 14px;border-radius:10px}
+  .chr-head{gap:10px;flex-wrap:nowrap;align-items:center}
+  .chr-titles{flex-direction:column;gap:1px;flex:1 1 auto}
+  .chr-ko{font-size:12.5px}
+  .chr-badge{font-size:13px;padding:5px 8px}
+  .chr-title{font-size:20px}
+  .chr-count{margin-left:auto;font-size:11.5px}
+  .chr-hint{font-size:12.5px}
+  .ch-remark textarea{font-size:16px;min-height:180px;padding:12px 14px}
+}
 </style>
 </head>
 <body class="show-ko locked">
