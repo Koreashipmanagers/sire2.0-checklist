@@ -891,8 +891,7 @@ function row(code,k,x){
     fld==='na'?'<div class="val textna"><label class="na-cb"><input type="checkbox" data-evna="'+k+'" aria-label="N/A"><span>N/A'+K('해당 없음')+'</span></label></div>':
     fld==='textna'?'<div class="val textna"><input class="val-in" data-evn="'+k+'" data-ph="Remark|비고" aria-label="Remark"><label class="na-cb"><input type="checkbox" data-evna="'+k+'" aria-label="N/A"><span>N/A'+K('해당 없음')+'</span></label></div>':
     fld==='date'?'<label class="val val-date"><span>Last date'+K('최종 일자')+'</span><span class="ymd-wrap"><input class="ymd" inputmode="numeric" maxlength="8" placeholder="YY-MM-DD" autocomplete="off" data-evn="'+k+'" aria-label="Last date"><button type="button" class="ymd-cal" tabindex="-1" aria-label="Calendar">&#128197;</button><input type="date" class="ymd-native" tabindex="-1" aria-hidden="true"></span></label>':
-    fld==='file'?'<div class="val att" data-att="'+k+'"><button type="button" class="btn att-btn" data-attbtn="'+k+'">📷 Photo / PDF'+K('사진·PDF 첨부')+'</button><input type="file" multiple hidden accept="image/*,application/pdf" data-attin="'+k+'"><ul class="att-list" data-attlist="'+k+'"></ul></div>':'')+
-   (fld!=='file'?'<div class="att att-mini" data-att="'+k+'"><button type="button" class="att-cam" data-attbtn="'+k+'" aria-label="Attach photo or PDF">📷<span>Photo / PDF</span></button><input type="file" multiple hidden accept="image/*,application/pdf" data-attin="'+k+'"><ul class="att-list" data-attlist="'+k+'"></ul></div>':'')+'</li>';
+    fld==='file'?'<div class="val att" data-att="'+k+'"><button type="button" class="btn att-btn" data-attbtn="'+k+'">📷 Photo / PDF'+K('사진·PDF 첨부')+'</button><input type="file" multiple hidden accept="image/*,application/pdf" data-attin="'+k+'"><ul class="att-list" data-attlist="'+k+'"></ul></div>':'')+'</li>';
 }
 function evRows(it){
   let html='<ul class="ev">';

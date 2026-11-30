@@ -1,6 +1,6 @@
 /* SIRE 2.0 Self-checklist – service worker
    앱을 수정해 다시 올릴 때마다 VERSION 숫자를 올려주세요. */
-const VERSION = 'sire2-v5';
+const VERSION = 'sire2-v6';
 const SHELL = [
   './',
   './index.html',
