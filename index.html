@@ -577,6 +577,59 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .chr-hint{font-size:12.5px}
   .ch-remark textarea{font-size:16px;min-height:180px;padding:12px 14px}
 }
+
+/* ===== Mobile contents drawer ===== */
+.toc-btn,.toc,.toc-dim{display:none}
+@media (max-width:920px){
+  .title-row{flex-wrap:wrap;align-items:center}
+  .toc-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;margin-right:-4px;border:1px solid #3A5573;border-radius:10px;background:transparent;color:var(--band-ink);cursor:pointer;padding:0}
+  .toc-btn svg{width:22px;height:22px}
+  .toc-btn:active{background:#1D3654}
+  .title-row .left{flex:1 1 0;min-width:0}
+  .title-row .tally{flex-basis:100%}
+  body.locked .toc-btn{display:none}
+  .ch-select{display:none!important}
+  .toc-dim{display:block;position:fixed;inset:0;z-index:70;background:rgba(5,15,28,.5);opacity:0;pointer-events:none;transition:opacity .22s}
+  .toc{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:71;width:min(86vw,340px);background:var(--surface);color:var(--ink);transform:translateX(-102%);transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:4px 0 24px rgba(5,15,28,.25);padding-bottom:env(safe-area-inset-bottom,0px)}
+  body.toc-open .toc{transform:none}
+  body.toc-open .toc-dim{opacity:1;pointer-events:auto}
+  .toc-dim{touch-action:none}
+  .toc-h{background:var(--band);color:var(--band-ink);padding:calc(14px + env(safe-area-inset-top,0px)) 14px 12px 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .toc-h h2{margin:0;font-family:var(--cond);font-weight:600;font-size:24px;letter-spacing:.3px;line-height:1.1}
+  .toc-h p{margin:2px 0 0;font-size:12.5px;color:var(--band-muted)}
+  .toc-x{flex:none;width:38px;height:38px;border:1px solid #3A5573;border-radius:10px;background:transparent;color:var(--band-ink);font-size:22px;line-height:1;cursor:pointer}
+  .toc-ov{padding:10px 16px 12px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+  .toc-ov .row{display:flex;justify-content:space-between;align-items:baseline}
+  .toc-ov b{font-family:var(--cond);font-size:18px;color:var(--ink);font-weight:600}
+  .toc-ov .bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
+  .toc-ov .bar i{display:block;height:100%;background:var(--green);border-radius:3px}
+  .toc-list{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .toc-ch{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);padding:11px 16px;cursor:pointer;font:inherit}
+  .toc-ch .n{font-family:var(--cond);font-weight:700;font-size:21px;color:var(--depth-ink);line-height:1}
+  .toc-ch .t{font-size:14px;line-height:1.3}
+  .toc-ch .t small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+  .toc-ch .p{font-family:var(--cond);font-size:15px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .toc-ch.done .p{color:var(--green)}
+  .toc-ch.done .p::before{content:"✓ "}
+  .toc-ch.on{background:var(--band);color:var(--band-ink);border-bottom-color:var(--band)}
+  .toc-ch.on .n,.toc-ch.on .t small,.toc-ch.on .p{color:var(--band-muted)}
+  .toc-ch.on.done .p{color:#7FD8B2}
+  .toc-subs{background:var(--paper);border-bottom:1px solid var(--line);padding:4px 0}
+  .toc-sec{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-left:3px solid transparent;background:transparent;color:var(--ink);padding:9px 16px 9px 51px;font:inherit;font-size:13.5px;line-height:1.3;cursor:pointer}
+  .toc-sec b{font-family:var(--cond);font-weight:600;font-size:15px;color:var(--depth-ink);margin-right:6px}
+  .toc-sec span:last-child{flex:none;font-family:var(--cond);font-size:14px;color:var(--muted)}
+  .toc-sec.done span:last-child{color:var(--green)}
+  .toc-sec.cur{border-left-color:var(--magenta);background:var(--magenta-soft);color:var(--magenta);font-weight:600}
+  .toc-sec.cur b{color:var(--magenta)}
+  .toc-sec:active,.toc-ch:not(.on):active{background:var(--depth)}
+  .toc-ft{border-top:1px solid var(--line);padding:10px 14px;display:grid;gap:8px}
+  .toc-ft:empty{display:none}
+  .toc-link{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--magenta);border-radius:10px;background:var(--surface);color:var(--ink);padding:9px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+  .toc-link b{font-family:var(--cond);font-size:20px;font-weight:700;color:var(--magenta);min-width:22px}
+  .toc-link.on{background:var(--magenta);color:#fff}
+  .toc-link.on b{color:#fff}
+}
+@media print{.toc,.toc-dim,.toc-btn{display:none!important}}
 </style>
 </head>
 <body class="show-ko locked">
@@ -599,6 +652,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <header class="band">
   <div class="band-in">
     <div class="title-row">
+      <button type="button" class="toc-btn" id="tocBtn" aria-label="Contents" aria-controls="toc" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg></button>
       <div class="left">
         <p class="kicker">SIRE 2.0 Self-checklist<span class="ch-nav"><button type="button" id="prevCh" aria-label="Previous chapter">‹</button><button type="button" id="nextCh" aria-label="Next chapter">›</button></span></p>
         <h1 id="chTitle"></h1>
@@ -614,6 +668,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div class="strip-legend" id="stripLegend"><span id="firstCode"></span><span id="pct"></span><span id="lastCode"></span></div>
   </div>
 </header>
+<div class="toc-dim" id="tocDim"></div>
+<nav class="toc" id="toc" aria-label="Contents" aria-hidden="true">
+  <div class="toc-h"><div><h2>Contents</h2><p id="tocSub">목차</p></div><button type="button" class="toc-x" id="tocClose" aria-label="Close">&times;</button></div>
+  <div class="toc-ov" id="tocOv"></div>
+  <div class="toc-list" id="tocList"></div>
+  <div class="toc-ft" id="tocFt"></div>
+</nav>
 
 <div class="wrap">
   <aside>
@@ -1443,8 +1504,84 @@ async function applyLoad(p){
 applyPh();
 window.addEventListener('hashchange',()=>{ const mm=location.hash.match(/^#ch(\d+)/); if(mm&&byN[+mm[1]]) go(+mm[1]); else if(location.hash==='#fleet') showFleet(); });
 
+/* ---------- mobile contents drawer ---------- */
+(function(){
+  const $$=id=>document.getElementById(id), body=document.body, btn=$$('tocBtn'), nav=$$('toc');
+  const E=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let pushed=false, pending=null;
+  function curSec(){
+    const top=(document.querySelector('.band')||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom+12;
+    let id=null; document.querySelectorAll('#list .sec-head').forEach(h=>{ if(h.style.display!=='none' && h.getBoundingClientRect().top<=top+40) id=h.id.replace(/^sec-/,''); });
+    if(!id){ const f=document.querySelector('#list .sec-head'); if(f) id=f.id.replace(/^sec-/,''); }
+    return id;
+  }
+  function build(){
+    let all=0,tot=0; CH.forEach(c=>{const st=chStats(c); all+=st.done; tot+=st.total;});
+    const pct=tot?Math.round(all/tot*100):0, vs=(state.meta&&state.meta.vessel)||(session&&session.vessel)||'';
+    $$('tocSub').textContent='목차'+(vs?' · '+vs:'');
+    $$('tocOv').innerHTML='<div class="row"><span>Overall<span class="kl"> (전체 진행률)</span></span><span><b>'+pct+'%</b> &nbsp;'+all+'/'+tot+'</span></div><div class="bar"><i style="width:'+pct+'%"></i></div>';
+    const cs=view==='chapter'?curSec():null;
+    let h='';
+    CH.forEach(c=>{
+      const st=chStats(c), on=view==='chapter'&&c.n===cur, done=st.total&&st.done===st.total;
+      h+='<button type="button" class="toc-ch'+(on?' on':'')+(done?' done':'')+'" data-ch="'+c.n+'"'+(on?' aria-current="true"':'')+'><span class="n">'+c.n+'</span><span class="t">'+E(c.en)+'<small class="kl">'+E(c.ko)+'</small></span><span class="p">'+st.done+'/'+st.total+'</span></button>';
+      if(on){
+        h+='<div class="toc-subs">'+sections(c).map(sec=>{
+          const d=sec.items.filter(i=>state.ch[c.n].ans[i.code].r).length, t=c.secTitles&&c.secTitles[sec.id];
+          return '<button type="button" class="toc-sec'+(d===sec.items.length?' done':'')+(sec.id===cs?' cur':'')+'" data-sec="'+E(sec.id)+'"><span><b>'+E(sec.id)+'</b>'+(t?E(t.en):'')+'</span><span>'+d+'/'+sec.items.length+'</span></button>';
+        }).join('')+'<button type="button" class="toc-sec" data-sec="remark"><span><b>✎</b>Chapter Remark<span class="kl"> (비고)</span></span><span></span></button></div>';
+      }
+    });
+    $$('tocList').innerHTML=h;
+    let f='';
+    if(session&&session.role==='admin') f+='<button type="button" class="toc-link'+(view==='subs'?' on':'')+'" data-go="subs"><b>⇪</b><span>Vessel status<span class="kl"> (선박 현황)</span></span></button>';
+    if(typeof FIND!=='undefined'&&FIND.length) f+='<button type="button" class="toc-link'+(view==='fleet'?' on':'')+'" data-go="fleet"><b>'+FIND.length+'</b><span>Fleet findings<span class="kl"> (선대 지적사항)</span></span></button>';
+    $$('tocFt').innerHTML=f;
+  }
+  function open(){
+    if(!session) return; build();
+    body.classList.add('toc-open'); nav.setAttribute('aria-hidden','false'); btn.setAttribute('aria-expanded','true');
+    try{ history.pushState({toc:1},'',location.href); pushed=true; }catch(e){ pushed=false; }
+    const on=nav.querySelector('.toc-ch.on'), L=$$('tocList'); if(on&&L) L.scrollTop=Math.max(0,on.offsetTop-L.offsetTop-L.clientHeight/4);
+    setTimeout(()=>$$('tocClose').focus({preventScroll:true}),50);
+  }
+  function hide(){ body.classList.remove('toc-open'); nav.setAttribute('aria-hidden','true'); btn.setAttribute('aria-expanded','false'); }
+  function close(then){
+    if(!body.classList.contains('toc-open')){ if(then) then(); return; }
+    hide();
+    if(pushed){ pushed=false; pending=then||null; history.back(); setTimeout(()=>{ if(pending){ const p=pending; pending=null; p(); } },400); }
+    else if(then) then();
+  }
+  window.addEventListener('popstate',()=>{
+    if(body.classList.contains('toc-open')){ pushed=false; hide(); }
+    if(pending){ const p=pending; pending=null; setTimeout(p,30); }
+  });
+  function toSec(id){
+    const el=id==='remark'?document.getElementById('chRemarkBox'):document.getElementById('sec-'+id);
+    if(!el) return;
+    if(id!=='remark' && el.style.display==='none'){ setFilter('all'); const q=document.getElementById('search'); if(q) q.value=''; applyFilter(); }
+    el.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  const bandEl=document.querySelector('.band');
+  function padTop(){ if(!bandEl) return; const h=getComputedStyle(bandEl).position==='sticky'?bandEl.offsetHeight:0; document.documentElement.style.scrollPaddingTop=(h+10)+'px'; }
+  padTop(); if(window.ResizeObserver&&bandEl) new ResizeObserver(padTop).observe(bandEl); window.addEventListener('resize',padTop);
+  btn.addEventListener('click',open);
+  $$('tocClose').addEventListener('click',()=>close());
+  $$('tocDim').addEventListener('click',()=>close());
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&body.classList.contains('toc-open')) close(); });
+  nav.addEventListener('click',e=>{
+    const ch=e.target.closest('.toc-ch'), sec=e.target.closest('.toc-sec'), lk=e.target.closest('.toc-link');
+    if(ch){ const n=+ch.dataset.ch; close(()=>go(n)); }
+    else if(sec){ const id=sec.dataset.sec; close(()=>toSec(id)); }
+    else if(lk){ const g=lk.dataset.go; close(()=>{ g==='fleet'?showFleet():showSubs(); }); }
+  });
+  window.addEventListener('resize',()=>{ if(window.innerWidth>920 && body.classList.contains('toc-open')) close(); });
+})();
+
 })();
 </script>
+
+
 
 <!-- ===== PWA: install & update ===== -->
 <style>
