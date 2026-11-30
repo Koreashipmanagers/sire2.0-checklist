@@ -670,6 +670,33 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .toc-files .ex .kl{color:var(--band-muted)}
   .toc-ft{padding-top:8px}
 }
+
+/* ===== attachments ===== */
+.att-mini{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px}
+.att-cam{display:inline-flex;align-items:center;gap:5px;border:1px dashed var(--line);border-radius:999px;background:transparent;color:var(--muted);padding:3px 10px 3px 8px;font:inherit;font-size:12px;cursor:pointer;line-height:1.3}
+.att-cam span{font-size:11.5px}
+.att-cam:hover{border-color:var(--depth-ink);color:var(--depth-ink)}
+.att.has .att-cam{border-style:solid}
+.att.busy .att-cam,.att.busy .att-btn{opacity:.5;pointer-events:none}
+.att.busy .att-cam::after,.att.busy .att-btn::after{content:" …"}
+.att-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.att-item{position:relative;display:flex;align-items:stretch}
+.att-open{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:7px;align-items:center;text-align:left;max-width:210px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:4px 22px 4px 4px;cursor:pointer;font:inherit;color:var(--ink)}
+.att-open img,.att-open .att-pdf{grid-row:1/3;width:44px;height:44px;border-radius:5px;object-fit:cover;background:var(--paper)}
+.att-pdf{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;background:#C0392B!important}
+.att-nm{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:end}
+.att-open .att-meta{font-size:10.5px;align-self:start}
+.att-item .att-del{position:absolute;top:1px;right:2px;font-size:15px;padding:0 4px}
+.att-meter{display:inline-block;font-size:12px;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.att-meter.over{color:var(--magenta);border-color:var(--magenta)}
+.att-meter .kl{display:block;font-size:11px}
+.att-meter-row{margin:0}
+.att-meter-row:empty{display:none}
+.dl-parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dl-parts .btn{font-size:12.5px}
+.app-toast .dl-parts .btn{background:#45B98C;color:#08231A;border:0}
+.toc-files .ttl.meter{text-transform:none;letter-spacing:0}
+@media (max-width:600px){ .att-open{max-width:100%} .att-cam{padding:5px 12px 5px 10px;font-size:13px} }
 </style>
 </head>
 <body class="show-ko locked">
@@ -729,6 +756,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     </div>
     <div class="sync">
       <button class="btn primary" id="submitBtn" type="button">Export Excel<span class="kl"> (엑셀 추출)</span></button>
+      <p class="att-meter-row" id="attMeter"></p>
       <div class="sync-row"><button class="btn" id="saveFileBtn" type="button">Save<span class="kl"> (저장)</span></button><button class="btn" id="loadFileBtn" type="button">Load<span class="kl"> (불러오기)</span></button></div>
       <input type="file" id="loadFile" accept=".json,application/json" hidden>
       <p class="sync-note" id="syncNote">Export Excel creates the report file to email to the office. Save / Load keeps a backup of your entries.<span class="kl kb">엑셀 추출을 누르면 회사에 보낼 보고서 파일이 만들어집니다. 저장/불러오기는 입력 내용 백업용입니다.</span></p>
@@ -863,7 +891,8 @@ function row(code,k,x){
     fld==='na'?'<div class="val textna"><label class="na-cb"><input type="checkbox" data-evna="'+k+'" aria-label="N/A"><span>N/A'+K('해당 없음')+'</span></label></div>':
     fld==='textna'?'<div class="val textna"><input class="val-in" data-evn="'+k+'" data-ph="Remark|비고" aria-label="Remark"><label class="na-cb"><input type="checkbox" data-evna="'+k+'" aria-label="N/A"><span>N/A'+K('해당 없음')+'</span></label></div>':
     fld==='date'?'<label class="val val-date"><span>Last date'+K('최종 일자')+'</span><span class="ymd-wrap"><input class="ymd" inputmode="numeric" maxlength="8" placeholder="YY-MM-DD" autocomplete="off" data-evn="'+k+'" aria-label="Last date"><button type="button" class="ymd-cal" tabindex="-1" aria-label="Calendar">&#128197;</button><input type="date" class="ymd-native" tabindex="-1" aria-hidden="true"></span></label>':
-    fld==='file'?'<div class="val att" data-att="'+k+'"><button type="button" class="btn att-btn" data-attbtn="'+k+'">Attach file'+K('파일 첨부')+'</button><input type="file" multiple hidden data-attin="'+k+'"><ul class="att-list" data-attlist="'+k+'"></ul></div>':'')+'</li>';
+    fld==='file'?'<div class="val att" data-att="'+k+'"><button type="button" class="btn att-btn" data-attbtn="'+k+'">📷 Photo / PDF'+K('사진·PDF 첨부')+'</button><input type="file" multiple hidden accept="image/*,application/pdf" data-attin="'+k+'"><ul class="att-list" data-attlist="'+k+'"></ul></div>':'')+
+   (fld!=='file'?'<div class="att att-mini" data-att="'+k+'"><button type="button" class="att-cam" data-attbtn="'+k+'" aria-label="Attach photo or PDF">📷<span>Photo / PDF</span></button><input type="file" multiple hidden accept="image/*,application/pdf" data-attin="'+k+'"><ul class="att-list" data-attlist="'+k+'"></ul></div>':'')+'</li>';
 }
 function evRows(it){
   let html='<ul class="ev">';
@@ -977,7 +1006,7 @@ function render(){
 function fill(){
   $('#mVessel').value=state.meta.vessel||''; $('#mFrom').value=toYMD(state.meta.dateFrom||(state.meta.date||'').split(' ~ ')[0]||''); $('#mTo').value=toYMD(state.meta.dateTo||''); $('#mBy').value=state.meta.by||'';
   ['mVessel','mFrom','mTo','mBy'].forEach(id=>$('#'+id).disabled=!!viewing); $('#mVessel').disabled=true;
-  updateMetaBar();
+  updateMetaBar(); updateAttMeter();
   if(view!=='chapter'){ updateNav(); return; }
   const c=byN[cur], st=state.ch[cur];
   c.items.forEach(it=>{
@@ -1110,11 +1139,41 @@ const IDB={ _db:null,
 };
 const MEMFILES={};
 const fmtSize=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const THUMBS={};
 function renderAtt(ul,a,k){
   const list=(a.ev[k]&&a.ev[k].a)||[];
-  ul.innerHTML=list.map((m,i)=>'<li><button type="button" class="linkbtn att-open" data-attopen="'+k+'|'+i+'">'+esc(m.name)+'</button> <span class="att-meta">'+fmtSize(m.size||0)+(useGoogle()||m.url?(m.url?' – Uploaded'+K('업로드됨'):' – Waiting to upload'+K('업로드 대기')):'')+'</span>'+(viewing?'':' <button type="button" class="att-del" data-attdel="'+k+'|'+i+'" aria-label="Remove">×</button>')+'</li>').join('');
+  ul.innerHTML=list.map((m,i)=>{ const isImg=/^image\//.test(m.type||''); return '<li class="att-item"><button type="button" class="att-open" data-attopen="'+k+'|'+i+'" title="'+esc(m.name)+'">'+(isImg?'<img alt="" data-thumb="'+esc(m.id)+'">':'<span class="att-pdf">PDF</span>')+'<span class="att-nm">'+esc(m.name)+'</span><span class="att-meta">'+fmtSize(m.size||0)+(m.pages?' · '+m.pages+'p':'')+(m.url?' · ✓':'')+'</span></button>'+(viewing?'':'<button type="button" class="att-del" data-attdel="'+k+'|'+i+'" aria-label="Remove">×</button>')+'</li>'; }).join('');
+  ul.closest('.att').classList.toggle('has',list.length>0);
   const btn=ul.parentElement.querySelector('[data-attbtn]'); if(btn) btn.hidden=!!viewing;
+  ul.querySelectorAll('img[data-thumb]').forEach(async im=>{ const id=im.dataset.thumb; if(!THUMBS[id]){ const m=list.find(x=>x.id===id); const b=m&&await getAttBlob(m); if(b) THUMBS[id]=URL.createObjectURL(b); } if(THUMBS[id]) im.src=THUMBS[id]; });
 }
+/* image compression & pdf helpers */
+function loadScript(src,test){ if(test()) return Promise.resolve(); return new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src=src; sc.onload=()=>res(); sc.onerror=()=>rej(new Error(src)); document.head.appendChild(sc); }); }
+async function loadPdfJs(){ await loadScript('pdf.min.js',()=>!!window.pdfjsLib); window.pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js'; return window.pdfjsLib; }
+async function decodeImage(blob){
+  if(window.createImageBitmap){ try{ return await createImageBitmap(blob,{imageOrientation:'from-image'}); }catch(e){ try{ return await createImageBitmap(blob); }catch(e2){} } }
+  return await new Promise((res,rej)=>{ const u=URL.createObjectURL(blob), im=new Image(); im.onload=()=>{ res(im); setTimeout(()=>URL.revokeObjectURL(u),1000); }; im.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error('decode')); }; im.src=u; });
+}
+function toJpeg(src,max,q){ const w0=src.width, h0=src.height, sc=Math.min(1,max/Math.max(w0,h0)), w=Math.max(1,Math.round(w0*sc)), h=Math.max(1,Math.round(h0*sc));
+  const cv=document.createElement('canvas'); cv.width=w; cv.height=h; const cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,w,h); cx.drawImage(src,0,0,w,h);
+  return new Promise(res=>cv.toBlob(b=>res({blob:b,w,h}),'image/jpeg',q)); }
+const PDF_MAX_PAGES=5;
+async function pdfPages(blob,max,q,limit){
+  const lib=await loadPdfJs(); const doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise; const n=doc.numPages, out=[];
+  for(let p=1;p<=Math.min(n,limit||PDF_MAX_PAGES);p++){ const pg=await doc.getPage(p); const v1=pg.getViewport({scale:1}); const sc=max/Math.max(v1.width,v1.height); const vp=pg.getViewport({scale:sc});
+    const cv=document.createElement('canvas'); cv.width=Math.round(vp.width); cv.height=Math.round(vp.height); const cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height);
+    await pg.render({canvasContext:cx,viewport:vp}).promise; const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',q)); out.push({blob:b,w:cv.width,h:cv.height,page:p,pages:n}); }
+  try{ doc.destroy(); }catch(e){} return out; }
+async function pdfPageCount(blob){ try{ const lib=await loadPdfJs(); const doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise; const n=doc.numPages; try{doc.destroy();}catch(e){} return n; }catch(e){ return 0; } }
+/* attachment size estimate (for the 9.5 MB e-mail limit) */
+const MAIL_LIMIT=9400000;
+function attEstimate(){ let n=0, bytes=380000; allAtts(state).forEach(m=>{ n++; if(/pdf/.test(m.type||'')) bytes+=Math.min(m.pages||3,PDF_MAX_PAGES)*260000; else bytes+=Math.min(m.size||300000,420000); }); return {n,bytes}; }
+function attMeterHtml(){ const e=attEstimate(); if(!e.n) return ''; const lim=MAIL_LIMIT, low=380000+(e.bytes-380000)*0.25; let txt, cls='';
+  if(e.bytes<=lim) txt='📎 '+e.n+' · ~'+(e.bytes/1e6).toFixed(1)+' MB / 9.5 MB'+K('예상 용량');
+  else if(low<=lim) txt='📎 '+e.n+' · fits in 9.5 MB with reduced photo size'+K('사진 크기를 자동으로 줄여 한 파일에 담습니다');
+  else { const n=Math.ceil(low/lim); cls=' over'; txt='📎 '+e.n+' · about '+n+' files of 9.5 MB'+K('사진이 많아 약 '+n+'개 파일로 나뉩니다'); }
+  return '<span class="att-meter'+cls+'">'+txt+'</span>'; }
+function updateAttMeter(){ const el=document.getElementById('attMeter'); if(el) el.innerHTML=attMeterHtml(); }
 function b64ToBlob(b64,type){ const bin=atob(b64), arr=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i); return new Blob([arr],{type:type||'application/octet-stream'}); }
 function blobToB64(blob){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]||''); r.onerror=()=>rej(r.error); r.readAsDataURL(blob); }); }
 async function getAttBlob(m){ if(MEMFILES[m.id]) return MEMFILES[m.id]; try{ const v=await IDB.get(m.id); if(v) return v.blob||v; }catch(e){} return null; }
@@ -1137,22 +1196,32 @@ list.addEventListener('click',async e=>{
     if(blob){ const url=URL.createObjectURL(blob); const w=window.open(url,'_blank'); if(!w){ const l=document.createElement('a'); l.href=url; l.download=m.name; document.body.appendChild(l); l.click(); l.remove(); } setTimeout(()=>URL.revokeObjectURL(url),60000); }
     else if(m.url) window.open(m.url,'_blank');
     return; }
-  const ad=e.target.closest('[data-attdel]'); if(ad){ if(viewing) return; const [k,i]=ad.dataset.attdel.split('|'); const card=ad.closest('.card'); const a=state.ch[cur].ans[card.dataset.code]; const m=a.ev[k].a.splice(+i,1)[0]; if(m) IDB.del(m.id); renderAtt(card.querySelector('[data-attlist="'+k+'"]'),a,k); save(cur); return; }
+  const ad=e.target.closest('[data-attdel]'); if(ad){ if(viewing) return; const [k,i]=ad.dataset.attdel.split('|'); const card=ad.closest('.card'); const a=state.ch[cur].ans[card.dataset.code]; const m=a.ev[k].a.splice(+i,1)[0]; if(m){ IDB.del(m.id); if(THUMBS[m.id]){ URL.revokeObjectURL(THUMBS[m.id]); delete THUMBS[m.id]; } } renderAtt(card.querySelector('[data-attlist="'+k+'"]'),a,k); save(cur); updateAttMeter(); return; }
 });
 list.addEventListener('change',async e=>{
   const inp=e.target.closest('[data-attin]'); if(!inp||viewing) return;
-  const k=inp.dataset.attin, card=inp.closest('.card'), a=state.ch[cur].ans[card.dataset.code];
+  const k=inp.dataset.attin, card=inp.closest('.card'), code=card.dataset.code, a=state.ch[cur].ans[code];
   const files=[...inp.files]; inp.value='';
   a.ev[k]=a.ev[k]||{}; a.ev[k].a=a.ev[k].a||[];
+  const box=inp.closest('.att'); box.classList.add('busy');
   for(const file of files){
+    const isPdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name), isImg=/^image\//.test(file.type)||/\.(jpe?g|png|heic|heif|webp|gif|bmp)$/i.test(file.name);
+    if(!isPdf&&!isImg){ alert(file.name+'\nOnly photos and PDF files can be attached. Save documents as PDF or take a photo.\n사진과 PDF만 첨부할 수 있습니다. 문서는 PDF로 저장하거나 사진을 찍어 첨부하세요.'); continue; }
     if(file.size>ATT_MAX){ alert(file.name+': larger than 15 MB (15MB 초과 파일은 첨부할 수 없습니다)'); continue; }
+    let blob=file, name=file.name, type=file.type||(isPdf?'application/pdf':'image/jpeg'), pages=0;
+    try{
+      if(isImg){ const bmp=await decodeImage(file); const j=await toJpeg(bmp,1600,0.82); if(bmp.close) bmp.close(); if(j.blob){ blob=j.blob; type='image/jpeg'; name=name.replace(/\.[^.]+$/,'')+'.jpg'; } }
+      else pages=await pdfPageCount(file);
+    }catch(err){ if(isImg){ alert(file.name+'\nThis photo could not be read. Try another photo or take it again.\n사진을 읽을 수 없습니다. 다른 사진을 고르거나 다시 찍어 주세요.'); continue; } }
     const id='att'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-    try{ await IDB.put(id,{blob:file,name:file.name,type:file.type}); }catch(err){ MEMFILES[id]=file; }
-    a.ev[k].a.push({id,name:file.name,size:file.size,type:file.type||'application/octet-stream'});
+    try{ await IDB.put(id,{blob,name,type}); }catch(err){ MEMFILES[id]=blob; }
+    a.ev[k].a.push({id,name,size:blob.size,type,pages:pages||undefined,at:new Date().toISOString().slice(0,10)});
   }
+  box.classList.remove('busy');
   if(!a.ev[k].c && a.ev[k].a.length){ a.ev[k].c=true; const cb=card.querySelector('[data-ev="'+k+'"]'); if(cb){ cb.checked=true; cb.closest('.ev-row').classList.add('checked'); } }
-  renderAtt(card.querySelector('[data-attlist="'+k+'"]'),a,k); refresh(); save(cur);
+  renderAtt(card.querySelector('[data-attlist="'+k+'"]'),a,k); refresh(); save(cur); updateAttMeter();
 });
+
 
 /* ---------- persistence: local first, sync to server when online ---------- */
 let dbNs=null, syncing=false, syncTimer=null, lastSync='', session=null;
@@ -1510,7 +1579,9 @@ $('#submitBtn').addEventListener('click',async()=>{
   btn.innerHTML=label; delete btn.dataset.busy;
   if(!name) return;
   state.meta.submittedAt=new Date().toISOString(); state.meta.exportedAt=state.meta.submittedAt; state.meta.vessel=session.vessel; save('meta');
-  $('#syncNote').innerHTML='Excel report created: '+esc(name)+'. Email this file to the office.'+KB('엑셀 보고서가 만들어졌습니다. 이 파일을 회사로 이메일 보내주세요.');
+  $('#syncNote').innerHTML=PENDING_PARTS.length
+    ? ('Photos did not fit in one 9.5 MB file, so the report was split into '+(PENDING_PARTS.length+1)+' files. Part 1 saved: '+esc(name)+'. Download the rest and email each file separately.'+KB('사진이 많아 9.5MB 한 파일에 들어가지 않아 '+(PENDING_PARTS.length+1)+'개 파일로 나눴습니다. 나머지도 받아서 각각 이메일로 보내주세요.')+'<span class="dl-parts">'+PENDING_PARTS.map((p,i)=>'<button type="button" class="btn" data-dlpart="'+i+'">⤓ Part '+(i+2)+' ('+(p.size/1e6).toFixed(1)+' MB)</button>').join('')+'</span>')
+    : ('Excel report created: '+esc(name)+'. Email this file to the office.'+KB('엑셀 보고서가 만들어졌습니다. 이 파일을 회사로 이메일 보내주세요.'));
   try{ if(useGoogle()) await postServer('submission'); else if(dbNs&&navigator.onLine!==false) await syncNow(); }catch(e){}
 });
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-export]'); if(b) $('#submitBtn').click(); });
@@ -1530,75 +1601,160 @@ $('#metaBar').addEventListener('click',()=>{ metaTouched=true; const closed=docu
 
 /* ---------- mobile notices (sync note is hidden on phones) ---------- */
 (function(){ const note=$('#syncNote'), toast=document.getElementById('appToast'); if(!note||!toast) return; let t=null;
-  new MutationObserver(()=>{ if(window.innerWidth>920) return; toast.innerHTML=note.innerHTML; toast.classList.add('on'); clearTimeout(t); t=setTimeout(()=>toast.classList.remove('on'),6000); }).observe(note,{childList:true,subtree:true,characterData:true});
-  toast.addEventListener('click',()=>toast.classList.remove('on'));
+  new MutationObserver(()=>{ if(window.innerWidth>920) return; toast.innerHTML=note.innerHTML; toast.classList.add('on'); clearTimeout(t); t=setTimeout(()=>toast.classList.remove('on'),note.querySelector('[data-dlpart]')?60000:6000); }).observe(note,{childList:true,subtree:true,characterData:true});
+  toast.addEventListener('click',e=>{ if(e.target.closest('button')) return; toast.classList.remove('on'); });
 })();
 
 /* ---------- Excel export ---------- */
 function loadExcelJS(){ if(window.ExcelJS) return Promise.resolve(); return new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='exceljs.min.js'; sc.onload=()=>res(); sc.onerror=()=>rej(new Error('exceljs')); document.head.appendChild(sc); }); }
 async function exportXlsx(){
   await loadExcelJS();
-  const X=window.ExcelJS, wb=new X.Workbook(), st=state, meta=st.meta||{};
-  wb.creator='SIRE 2.0 Self-checklist'; wb.created=new Date(); wb.calcProperties.fullCalcOnLoad=true;
-  const NAVY='FF10233F', DEEP='FF24476B', PALE='FFD5E5EB', MAG='FFB0177A', GRN='FF1E7656', MUT='FF56677A', LINE='FFC6D2D6';
+  const st=state, now=new Date();
+  const rows=[];
+  CH.forEach(c=>c.items.forEach(it=>{
+    const a=st.ch[c.n].ans[it.code], recs=[], atts=[];
+    (it.ev||[]).forEach((e,i)=>{ if(e.hd||e.del||e.own==='office') return;
+      const add=(k,t)=>{ const v=a.ev[k]; if(v&&(v.c||v.n||v.na)) recs.push((v.c?'[✓] ':'[ ] ')+t+(v.na?': N/A':(v.n?': '+v.n:''))); (v&&v.a||[]).forEach(m=>atts.push({k,ev:t,m})); };
+      add(String(i),e.t); (e.items||[]).forEach((x,j)=>{ if(!x.del&&x.own!=='office') add(i+'.'+j,x.t); }); });
+    const fs=findingsFor(it);
+    rows.push({c,it,a,res:({yes:'Yes',no:'No',na:'N/A'})[a.r]||'',done:Object.values(a.ev).filter(e=>e&&e.c).length,total:countEv(it),recs:recs.join('\n'),proc:procText(it),fl:fs.length?(fs.length+((REPEAT[it.code]||(it.refs||[]).some(r=>REPEAT[r]))?' (Repeat)':'')):'',atts});
+  }));
+  const allA=rows.reduce((n,o)=>n+o.atts.length,0);
+  const note=t=>{ const el=$('#syncNote'); if(el) el.innerHTML=t; };
+  /* 1) base workbook without pictures */
+  const base=(await buildBook({rows,now,pics:null,part:1,parts:1})).byteLength;
+  if(!allA){ const buf=await buildBook({rows,now,pics:null,part:1,parts:1}); return await deliver([{buf,part:1,parts:1}],now); }
+  /* 2) prepare pictures at decreasing quality until they fit */
+  const LEVELS=[{max:1600,q:0.8},{max:1400,q:0.74},{max:1200,q:0.68},{max:1024,q:0.62},{max:880,q:0.56}];
+  const budget=MAIL_LIMIT-base-120000;
+  let pics=null, lv=0;
+  for(lv=0;lv<LEVELS.length;lv++){
+    note('Preparing photos ('+(lv+1)+'/'+LEVELS.length+')…'+K('사진 준비 중'));
+    pics=await preparePics(rows,LEVELS[lv]);
+    const tot=pics.reduce((n,p)=>n+p.bytes,0);
+    if(tot<=budget) break;
+  }
+  if(lv===LEVELS.length) lv=LEVELS.length-1;
+  /* 3) split into parts if still too big (keep each question's pictures together) */
+  const groups=[]; let cur=[], sum=0;
+  rows.forEach((o,ri)=>{ const mine=pics.filter(p=>p.ri===ri); const b=mine.reduce((n,p)=>n+p.bytes,0); if(!mine.length) return;
+    if(cur.length&&sum+b>budget){ groups.push(cur); cur=[]; sum=0; }
+    if(b<=budget){ cur.push(...mine); sum+=b; return; }
+    mine.forEach(p=>{ if(cur.length&&sum+p.bytes>budget){ groups.push(cur); cur=[]; sum=0; } cur.push(p); sum+=p.bytes; }); });
+  if(cur.length) groups.push(cur);
+  const parts=Math.max(1,groups.length), out=[];
+  for(let g=0;g<parts;g++){
+    note('Building Excel '+(parts>1?('part '+(g+1)+'/'+parts):'')+'…'+K('엑셀 만드는 중'));
+    const partOf={}; groups.forEach((gr,gi)=>gr.forEach(p=>{ if(!partOf[p.ri]) partOf[p.ri]=gi+1; }));
+    let buf=await buildBook({rows,now,pics:groups[g]||[],part:g+1,parts,partOf});
+    out.push({buf,part:g+1,parts});
+  }
+  return await deliver(out,now);
+}
+let PENDING_PARTS=[];
+async function deliver(out,now){
+  const pad=n=>String(n).padStart(2,'0'), ymd=String(now.getFullYear()).slice(2)+pad(now.getMonth()+1)+pad(now.getDate());
+  const vessel=(state.meta&&state.meta.vessel)||session.vessel||'';
+  const nm=o=>'SIRE2_'+fsafe(vessel)+'_'+ymd+(o.parts>1?('_part'+o.part+'of'+o.parts):'')+'.xlsx';
+  const MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const first=out[0]; const ok=await saveFile(nm(first),first.buf,MIME);
+  PENDING_PARTS=out.slice(1).map(o=>({name:nm(o),buf:o.buf,size:o.buf.byteLength}));
+  if(!ok) return '';
+  window.__lastExport={files:out.map(o=>({name:nm(o),size:o.buf.byteLength}))};
+  return nm(first)+' ('+(first.buf.byteLength/1e6).toFixed(1)+' MB)'+'';
+}
+document.addEventListener('click',async e=>{ const b=e.target.closest&&e.target.closest('[data-dlpart]'); if(!b) return; const p=PENDING_PARTS[+b.dataset.dlpart]; if(!p) return;
+  const ok=await saveFile(p.name,p.buf,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); if(ok){ b.disabled=true; b.textContent='✓ '+p.name; } });
+async function preparePics(rows,L){
+  const out=[];
+  for(let ri=0;ri<rows.length;ri++){ const o=rows[ri]; for(let ai=0;ai<o.atts.length;ai++){ const at=o.atts[ai], m=at.m;
+    const blob=await getAttBlob(m); if(!blob) continue;
+    try{
+      if(/pdf/.test(m.type||'')||/\.pdf$/i.test(m.name)){
+        const pages=await pdfPages(blob,L.max,L.q,PDF_MAX_PAGES);
+        for(const pg of pages){ const buf=await pg.blob.arrayBuffer(); out.push({ri,ai,k:at.k,ev:at.ev,name:m.name,kind:'PDF p.'+pg.page+'/'+pg.pages+(pg.pages>PDF_MAX_PAGES&&pg.page===Math.min(pg.pages,PDF_MAX_PAGES)?' (first '+PDF_MAX_PAGES+' pages)':''),w:pg.w,h:pg.h,buf,bytes:buf.byteLength}); }
+      } else {
+        const bmp=await decodeImage(blob); const j=await toJpeg(bmp,L.max,L.q); if(bmp.close) bmp.close();
+        const buf=await j.blob.arrayBuffer(); out.push({ri,ai,k:at.k,ev:at.ev,name:m.name,kind:'Photo',w:j.w,h:j.h,buf,bytes:buf.byteLength});
+      }
+    }catch(err){ console.warn('attachment skipped',m.name,err); }
+  } }
+  return out;
+}
+async function buildBook(P){
+  const X=window.ExcelJS, wb=new X.Workbook(), st=state, meta=st.meta||{}, rows=P.rows, now=P.now, pics=P.pics||[];
+  wb.creator='SIRE 2.0 Self-checklist'; wb.created=now; wb.calcProperties.fullCalcOnLoad=true;
+  const NAVY='FF10233F', DEEP='FF24476B', PALE='FFD5E5EB', MAG='FFB0177A', GRN='FF1E7656', MUT='FF56677A', LINE='FFC6D2D6', LINK='FF2B6CB0';
   const F=(o)=>Object.assign({name:'Arial',size:10},o||{});
   const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
   const bd={top:{style:'thin',color:{argb:LINE}},left:{style:'thin',color:{argb:LINE}},bottom:{style:'thin',color:{argb:LINE}},right:{style:'thin',color:{argb:LINE}}};
-  const RES={yes:'Yes',no:'No',na:'N/A'};
   const vessel=meta.vessel||session.vessel||'', from=toYMD(meta.dateFrom||(meta.date||'').split(' ~ ')[0]||''), to=toYMD(meta.dateTo||'');
-  const now=new Date(), pad=n=>String(n).padStart(2,'0'), stamp=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+' '+pad(now.getHours())+':'+pad(now.getMinutes());
-  const rows=[];
-  CH.forEach(c=>c.items.forEach(it=>{
-    const a=st.ch[c.n].ans[it.code], recs=[];
-    (it.ev||[]).forEach((e,i)=>{ if(e.hd||e.del) return; const add=(k,t)=>{const v=a.ev[k]; if(v&&(v.c||v.n||v.na)) recs.push((v.c?'[✓] ':'[ ] ')+t+(v.na?': N/A':(v.n?': '+v.n:'')));}; add(String(i),e.t); (e.items||[]).forEach((x,j)=>{ if(!x.del) add(i+'.'+j,x.t); }); });
-    const fs=findingsFor(it);
-    rows.push({c,it,a,res:RES[a.r]||'',done:Object.values(a.ev).filter(e=>e&&e.c).length,total:countEv(it),recs:recs.join('\n'),proc:procText(it),fl:fs.length?(fs.length+((REPEAT[it.code]||(it.refs||[]).some(r=>REPEAT[r]))?' (Repeat)':'')):''});
-  }));
+  const pad=n=>String(n).padStart(2,'0'), stamp=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+' '+pad(now.getHours())+':'+pad(now.getMinutes());
+  const partTxt=P.parts>1?(' – Part '+P.part+' of '+P.parts):'';
   /* Summary */
   const ws=wb.addWorksheet('Summary',{views:[{showGridLines:false}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
   ws.columns=[{width:2},{width:6},{width:38},{width:22},{width:11},{width:8},{width:8},{width:8},{width:8},{width:12}];
-  ws.getCell('B2').value='SIRE 2.0 Self-checklist Report'; ws.getCell('B2').font=F({size:18,bold:true,color:{argb:NAVY}});
-  ws.getCell('B3').value='SIRE 2.0 자체점검 결과 보고서'; ws.getCell('B3').font=F({size:11,color:{argb:MUT}});
-  [['Vessel (선박명)',vessel],['IMO',String(session.imo||'')],['Inspection period (점검 기간)',from?(from+(to?' ~ '+to:'')):''],['Checked by (점검자)',meta.by||''],['Exported (추출 일시)',stamp]].forEach((p,k)=>{ const r=5+k; ws.getCell(r,2).value=p[0]; ws.getCell(r,2).font=F({color:{argb:MUT}}); ws.getCell(r,4).value=p[1]; ws.getCell(r,4).font=F({size:11,bold:true,color:{argb:NAVY}}); });
-  ws.getCell('B10').value='Results by chapter (장별 결과)'; ws.getCell('B10').font=F({size:12,bold:true,color:{argb:NAVY}});
-  const R0=11; ['Ch','Chapter','장','Questions','Yes','No','N/A','Open','Progress'].forEach((h,j)=>{ const cl=ws.getCell(R0,2+j); cl.value=h; cl.font=F({bold:true,color:{argb:'FFFFFFFF'}}); cl.fill=fill(NAVY); cl.alignment={horizontal:'center',vertical:'middle'}; cl.border=bd; });
-  CH.forEach((c,k)=>{ const r=R0+1+k, s2=chStats(c);
+  ws.getCell('B2').value='SIRE 2.0 Self-checklist Report'+partTxt; ws.getCell('B2').font=F({size:18,bold:true,color:{argb:NAVY}});
+  ws.getCell('B3').value='SIRE 2.0 자체점검 결과 보고서'+(P.parts>1?(' (파일 '+P.part+'/'+P.parts+')'):''); ws.getCell('B3').font=F({size:11,color:{argb:MUT}});
+  const nAtt=rows.reduce((n,o)=>n+o.atts.length,0);
+  [['Vessel (선박명)',vessel],['IMO',String(session.imo||'')],['Inspection period (점검 기간)',from?(from+(to?' ~ '+to:'')):''],['Checked by (점검자)',meta.by||''],['Exported (추출 일시)',stamp],['Attachments (첨부)',nAtt?(nAtt+' files'+(P.parts>1?' – photos in this file: '+pics.length+' (사진은 '+P.parts+'개 파일에 나뉘어 있음)':'')):'None']].forEach((p,k)=>{ const r=5+k; ws.getCell(r,2).value=p[0]; ws.getCell(r,2).font=F({color:{argb:MUT}}); ws.getCell(r,4).value=p[1]; ws.getCell(r,4).font=F({size:11,bold:true,color:{argb:NAVY}}); });
+  const R0=12; ws.getCell('B'+(R0-1)).value='Results by chapter (장별 결과)'; ws.getCell('B'+(R0-1)).font=F({size:12,bold:true,color:{argb:NAVY}});
+  ['Ch','Chapter','장','Questions','Yes','No','N/A','Open','Progress'].forEach((h,j)=>{ const cl=ws.getCell(R0,2+j); cl.value=h; cl.font=F({bold:true,color:{argb:'FFFFFFFF'}}); cl.fill=fill(NAVY); cl.alignment={horizontal:'center',vertical:'middle'}; cl.border=bd; });
+  const T={t:0,y:0,n:0,na:0};
+  CH.forEach((c,k)=>{ const r=R0+1+k, s2=chStats(c); T.t+=s2.total; T.y+=s2.y; T.n+=s2.n; T.na+=s2.na;
     const v=[c.n,c.en,c.ko,{formula:'COUNTIF(Checklist!$A:$A,B'+r+')',result:s2.total},{formula:'COUNTIFS(Checklist!$A:$A,$B'+r+',Checklist!$F:$F,"Yes")',result:s2.y},{formula:'COUNTIFS(Checklist!$A:$A,$B'+r+',Checklist!$F:$F,"No")',result:s2.n},{formula:'COUNTIFS(Checklist!$A:$A,$B'+r+',Checklist!$F:$F,"N/A")',result:s2.na},{formula:'E'+r+'-F'+r+'-G'+r+'-H'+r,result:s2.total-s2.done},{formula:'IF(E'+r+'=0,0,(F'+r+'+G'+r+'+H'+r+')/E'+r+')',result:s2.total?s2.done/s2.total:0}];
     v.forEach((x,j)=>{ const cl=ws.getCell(r,2+j); cl.value=x; cl.border=bd; cl.font=F(j===5?{bold:true,color:{argb:MAG}}:{}); cl.alignment={horizontal:(j===1||j===2)?'left':'center',vertical:'middle'}; if(k%2) cl.fill=fill('FFF4F7F6'); });
     ws.getCell(r,10).numFmt='0%'; });
-  const rt=R0+1+CH.length; let T={t:0,y:0,n:0,na:0}; CH.forEach(c=>{const s2=chStats(c); T.t+=s2.total; T.y+=s2.y; T.n+=s2.n; T.na+=s2.na;});
-  const tv=['Total','','합계'].concat(['E','F','G','H'].map((L,j)=>({formula:'SUM('+L+(R0+1)+':'+L+(rt-1)+')',result:[T.t,T.y,T.n,T.na][j]})),[{formula:'SUM(I'+(R0+1)+':I'+(rt-1)+')',result:T.t-T.y-T.n-T.na},{formula:'IF(E'+rt+'=0,0,(F'+rt+'+G'+rt+'+H'+rt+')/E'+rt+')',result:T.t?(T.y+T.n+T.na)/T.t:0}]);
-  tv.splice(3,4,...tv.slice(3,7)); 
-  const tvals=['Total','','합계',tv[3],tv[4],tv[5],tv[6],tv[7],tv[8]];
+  const rt=R0+1+CH.length;
+  const tvals=['Total','','합計'.replace('計','계')].concat(['E','F','G','H','I'].map((L,j)=>({formula:'SUM('+L+(R0+1)+':'+L+(rt-1)+')',result:[T.t,T.y,T.n,T.na,T.t-T.y-T.n-T.na][j]})),[{formula:'IF(E'+rt+'=0,0,(F'+rt+'+G'+rt+'+H'+rt+')/E'+rt+')',result:T.t?(T.y+T.n+T.na)/T.t:0}]);
   tvals.forEach((x,j)=>{ const cl=ws.getCell(rt,2+j); cl.value=x; cl.font=F({bold:true,color:{argb:NAVY}}); cl.fill=fill(PALE); cl.border=bd; cl.alignment={horizontal:(j===1||j===2)?'left':'center'}; });
   ws.getCell(rt,10).numFmt='0%';
-  ws.getCell(rt+2,2).value='Legend (범례): Yes = 적합 · No = 부적합(조치 필요, "No items" 시트 참조) · N/A = 해당 없음 · Open = 미응답'; ws.getCell(rt+2,2).font=F({size:9,color:{argb:MUT}});
+  ws.getCell(rt+2,2).value='Legend (범례): Yes = 적합 · No = 부적합(조치 필요, "No items" 시트 참조) · N/A = 해당 없음 · Open = 미응답 · 📎 = 첨부 사진·PDF ("Photos" 시트)'; ws.getCell(rt+2,2).font=F({size:9,color:{argb:MUT}});
+  /* Photos layout pre-pass (so links know their target rows) */
+  const IMG_W=540, anchor={}, layout=[]; let pr=3;
+  const byRow={}; pics.forEach(p=>{ (byRow[p.ri]=byRow[p.ri]||[]).push(p); });
+  Object.keys(byRow).map(Number).sort((a,b)=>a-b).forEach(ri=>{ anchor[ri]=pr; const ps=byRow[ri]; const item={ri,head:pr,blocks:[]}; pr++;
+    ps.forEach(p=>{ const h=Math.round(IMG_W*p.h/p.w), hh=Math.min(h,760), ww=Math.round(hh*p.w/p.h); const nrows=Math.ceil(hh/20)+1; item.blocks.push({p,cap:pr,img:pr+1,nrows,w:ww,h:hh}); pr+=1+nrows+1; });
+    item.back=pr; pr+=2; layout.push(item); });
   /* Checklist */
   const wc=wb.addWorksheet('Checklist',{views:[{state:'frozen',xSplit:2,ySplit:1,showGridLines:false}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'1:1'}});
-  const H=['Ch','Code','Type','Question title (질문 제목)','Question (질문)','Result','PIC','Evidence','Evidence records (증빙 기록)','Company procedure (회사 절차)','Fleet findings (선대 지적)','Remarks (비고)'];
-  wc.columns=[5,8,10,30,58,9,9,9,40,16,12,40].map(w=>({width:w}));
-  H.forEach((h,j)=>{ const cl=wc.getCell(1,1+j); cl.value=h; cl.font=F({bold:true,color:{argb:'FFFFFFFF'}}); cl.fill=fill(NAVY); cl.alignment={horizontal:'center',vertical:'middle',wrapText:true}; cl.border=bd; });
+  const H=['Ch','Code','Type','Question title (질문 제목)','Question (질문)','Result','PIC','Evidence','Evidence records (증빙 기록)','Company procedure (회사 절차)','Fleet findings (선대 지적)','Remarks (비고)','Attachments (첨부)','Preview (미리보기)',''];
+  wc.columns=[5,8,10,30,58,9,9,9,40,16,12,40,13,16,16].map(w=>({width:w}));
+  wc.mergeCells(1,14,1,15);
+  H.forEach((h,j)=>{ if(j===14) return; const cl=wc.getCell(1,1+j); cl.value=h; cl.font=F({bold:true,color:{argb:'FFFFFFFF'}}); cl.fill=fill(NAVY); cl.alignment={horizontal:'center',vertical:'middle',wrapText:true}; cl.border=bd; });
   wc.getRow(1).height=30;
-  let r=2, lastSec='', lastCh=null;
-  rows.forEach(o=>{
-    if(o.c!==lastCh){ lastCh=o.c; lastSec=''; wc.mergeCells(r,2,r,12); const cl=wc.getCell(r,2); cl.value='Chapter '+o.c.n+'. '+o.c.en+'  ('+o.c.ko+')'; cl.font=F({size:11,bold:true,color:{argb:'FFFFFFFF'}}); cl.alignment={vertical:'middle'}; for(let j=1;j<=12;j++) wc.getCell(r,j).fill=fill(DEEP); wc.getRow(r).height=22; r++; }
-    const sec=secOf(o.it.code); if(sec!==lastSec){ lastSec=sec; const t=o.c.secTitles&&o.c.secTitles[sec]; wc.mergeCells(r,2,r,12); const cl=wc.getCell(r,2); cl.value=sec+'  '+(t?t.en+(t.ko?'  ('+t.ko+')':''):''); cl.font=F({bold:true,color:{argb:DEEP}}); for(let j=1;j<=12;j++) wc.getCell(r,j).fill=fill(PALE); r++; }
-    const it=o.it, a=o.a, v=[o.c.n,it.code,CRT_LABEL[CRT[it.code]]||'',it.title+(it.tko?'\n'+it.tko:''),it.q,o.res,a.ric||'',o.total?(o.done+'/'+o.total):'',o.recs,o.proc,o.fl,a.remarks||''];
-    v.forEach((x,j)=>{ const cl=wc.getCell(r,1+j); cl.value=x; cl.border=bd; cl.font=F({size:9.5}); cl.alignment={vertical:'top',wrapText:true,horizontal:[0,1,2,5,6,7,10].includes(j)?'center':'left'}; });
+  const imgIds=new Map(); const imgId=p=>{ if(!imgIds.has(p)) imgIds.set(p,wb.addImage({buffer:p.buf,extension:'jpeg'})); return imgIds.get(p); };
+  let r=2, lastSec='', lastCh=null; const rowOf={};
+  rows.forEach((o,ri)=>{
+    if(o.c!==lastCh){ lastCh=o.c; lastSec=''; wc.mergeCells(r,2,r,15); const cl=wc.getCell(r,2); cl.value='Chapter '+o.c.n+'. '+o.c.en+'  ('+o.c.ko+')'; cl.font=F({size:11,bold:true,color:{argb:'FFFFFFFF'}}); cl.alignment={vertical:'middle'}; for(let j=1;j<=15;j++) wc.getCell(r,j).fill=fill(DEEP); wc.getRow(r).height=22; r++; }
+    const sec=secOf(o.it.code); if(sec!==lastSec){ lastSec=sec; const t=o.c.secTitles&&o.c.secTitles[sec]; wc.mergeCells(r,2,r,15); const cl=wc.getCell(r,2); cl.value=sec+'  '+(t?t.en+(t.ko?'  ('+t.ko+')':''):''); cl.font=F({bold:true,color:{argb:DEEP}}); for(let j=1;j<=15;j++) wc.getCell(r,j).fill=fill(PALE); r++; }
+    rowOf[ri]=r;
+    const it=o.it, a=o.a, v=[o.c.n,it.code,CRT_LABEL[CRT[it.code]]||'',it.title+(it.tko?'\n'+it.tko:''),it.q,o.res,a.ric||'',o.total?(o.done+'/'+o.total):'',o.recs,o.proc,o.fl,a.remarks||'','','',''];
+    v.forEach((x,j)=>{ const cl=wc.getCell(r,1+j); cl.value=x; cl.border=bd; cl.font=F({size:9.5}); cl.alignment={vertical:'top',wrapText:true,horizontal:[0,1,2,5,6,7,10,12].includes(j)?'center':'left'}; });
     wc.getCell(r,2).font=F({size:9.5,bold:true,color:{argb:DEEP}}); if(v[2]==='Core') wc.getCell(r,3).font=F({size:9,bold:true,color:{argb:'FFC0392B'}});
     wc.getCell(r,6).font=F({bold:true}); if(o.fl) wc.getCell(r,11).font=F({size:9.5,bold:true,color:{argb:MAG}});
+    if(o.atts.length){
+      const mine=byRow[ri]||[], ac=wc.getCell(r,13);
+      if(mine.length){ ac.value={text:'📎 '+o.atts.length+'  View ▶',hyperlink:"#'Photos'!B"+anchor[ri]}; ac.font=F({size:9.5,bold:true,color:{argb:LINK},underline:true}); }
+      else { ac.value='📎 '+o.atts.length+'\n(Part '+((P.partOf||{})[ri]||'?')+' file)'; ac.font=F({size:9,color:{argb:MUT}}); }
+      ac.alignment={vertical:'middle',horizontal:'center',wrapText:true};
+      const lines=Math.max(Math.ceil(it.q.length/64),Math.ceil(it.title.length/30)+(it.tko?1:0),(o.recs.match(/\n/g)||[]).length+1,Math.ceil((a.remarks||'').length/42));
+      if(mine.length){ wc.getRow(r).height=Math.max(64,lines*12.5+8); mine.slice(0,2).forEach((p,i)=>{ const sc=Math.min(108/p.w,76/p.h); wc.addImage(imgId(p),{tl:{col:13+i+0.04,row:r-1+0.08},ext:{width:Math.round(p.w*sc),height:Math.round(p.h*sc)},editAs:'oneCell'}); }); }
+    }
     r++;
   });
   const last=r-1;
-  wc.autoFilter='A1:L'+last;
+  wc.autoFilter='A1:O'+last;
   const cf=(val,bg,fg)=>({type:'cellIs',operator:'equal',formulae:['"'+val+'"'],style:{fill:{type:'pattern',pattern:'solid',bgColor:{argb:bg}},font:{bold:true,color:{argb:fg}}}});
   wc.addConditionalFormatting({ref:'F2:F'+last,rules:[cf('Yes','FFDDF0E7',GRN),cf('No','FFF7E3EF',MAG),cf('N/A','FFE6EAED',MUT)]});
   /* No items */
   const wn=wb.addWorksheet('No items',{views:[{state:'frozen',ySplit:3,showGridLines:false}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
-  wn.columns=[9,34,46,40,14,14,12].map(w=>({width:w}));
+  wn.columns=[9,34,46,40,14,14,12,12].map(w=>({width:w}));
   wn.getCell('A1').value='Non-conformities for follow-up (부적합 항목 · 후속 조치)'; wn.getCell('A1').font=F({size:13,bold:true,color:{argb:MAG}});
-  ['Code','Question title','Remarks from vessel (선박 비고)','Corrective action (시정 조치)','Responsible (담당)','Target date (목표일)','Status (상태)'].forEach((h,j)=>{ const cl=wn.getCell(3,1+j); cl.value=h; cl.font=F({bold:true,color:{argb:'FFFFFFFF'}}); cl.fill=fill(MAG); cl.border=bd; cl.alignment={horizontal:'center',vertical:'middle',wrapText:true}; });
-  let rr=4; rows.filter(o=>o.a.r==='no').forEach(o=>{ [o.it.code,o.it.title,o.a.remarks||'','','','','Open'].forEach((x,j)=>{ const cl=wn.getCell(rr,1+j); cl.value=x; cl.border=bd; cl.font=F(); cl.alignment={vertical:'top',wrapText:true,horizontal:[0,4,5,6].includes(j)?'center':'left'}; if(j>=3&&j<=5) cl.fill=fill('FFFFF8E1'); }); rr++; });
+  ['Code','Question title','Remarks from vessel (선박 비고)','Corrective action (시정 조치)','Responsible (담당)','Target date (목표일)','Status (상태)','Attachments'].forEach((h,j)=>{ const cl=wn.getCell(3,1+j); cl.value=h; cl.font=F({bold:true,color:{argb:'FFFFFFFF'}}); cl.fill=fill(MAG); cl.border=bd; cl.alignment={horizontal:'center',vertical:'middle',wrapText:true}; });
+  let rr=4; rows.forEach((o,ri)=>{ if(o.a.r!=='no') return; [o.it.code,o.it.title,o.a.remarks||'','','','','Open',''].forEach((x,j)=>{ const cl=wn.getCell(rr,1+j); cl.value=x; cl.border=bd; cl.font=F(); cl.alignment={vertical:'top',wrapText:true,horizontal:[0,4,5,6,7].includes(j)?'center':'left'}; if(j>=3&&j<=5) cl.fill=fill('FFFFF8E1'); });
+    if(o.atts.length){ const cl=wn.getCell(rr,8); if(byRow[ri]){ cl.value={text:'📎 '+o.atts.length+' ▶',hyperlink:"#'Photos'!B"+anchor[ri]}; cl.font=F({bold:true,color:{argb:LINK},underline:true}); } else cl.value='📎 '+o.atts.length; }
+    rr++; });
   if(rr===4){ wn.getCell(4,1).value='No "No" answers in this checklist. (부적합 항목 없음)'; wn.getCell(4,1).font=F({color:{argb:MUT}}); rr=5; }
   wn.getCell(rr+1,1).value='노란 칸은 사무실에서 시정 조치·담당·목표일을 기입하는 칸입니다.'; wn.getCell(rr+1,1).font=F({size:9,color:{argb:MUT}});
   /* Chapter remarks */
@@ -1606,19 +1762,31 @@ async function exportXlsx(){
   wr.columns=[6,40,90].map(w=>({width:w}));
   wr.getCell('A1').value='Chapter remarks (장별 종합 비고)'; wr.getCell('A1').font=F({size:13,bold:true,color:{argb:NAVY}});
   ['Ch','Chapter','Remark (비고)'].forEach((h,j)=>{ const cl=wr.getCell(3,1+j); cl.value=h; cl.font=F({bold:true,color:{argb:'FFFFFFFF'}}); cl.fill=fill(NAVY); cl.border=bd; cl.alignment={horizontal:'center'}; });
-  CH.forEach((c,k)=>{ const rw=4+k; [c.n,c.en+' ('+c.ko+')',(st.ch[c.n].remark||'')].forEach((x,j)=>{ const cl=wr.getCell(rw,1+j); cl.value=x; cl.border=bd; cl.font=F(); cl.alignment={vertical:'top',wrapText:true,horizontal:j===0?'center':'left'}; }); wr.getRow(rw).height=Math.max(30,Math.min(200,15*Math.ceil(((st.ch[c.n].remark||'').length||1)/110)+15)); });
+  CH.forEach((c,k)=>{ const rw=4+k, txt=st.ch[c.n].remark||''; [c.n,c.en+' ('+c.ko+')',txt].forEach((x,j)=>{ const cl=wr.getCell(rw,1+j); cl.value=x; cl.border=bd; cl.font=F(); cl.alignment={vertical:'top',wrapText:true,horizontal:j===0?'center':'left'}; }); wr.getRow(rw).height=Math.max(30,Math.min(200,15*Math.ceil((txt.length||1)/110)+15)); });
+  /* Photos */
+  if(layout.length){
+    const wp=wb.addWorksheet('Photos',{views:[{showGridLines:false}],pageSetup:{orientation:'portrait',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+    wp.columns=[{width:2},{width:9},{width:80},{width:30}];
+    wp.getCell('B1').value='Attached photos and files (첨부 사진·PDF)'+partTxt; wp.getCell('B1').font=F({size:14,bold:true,color:{argb:NAVY}});
+    layout.forEach(item=>{ const o=rows[item.ri];
+      wp.mergeCells(item.head,2,item.head,4); const h=wp.getCell(item.head,2); h.value=o.it.code+'  '+o.it.title+(o.it.tko?'  ·  '+o.it.tko:'')+(o.res?'   [ '+o.res+' ]':''); h.font=F({bold:true,size:11,color:{argb:'FFFFFFFF'}}); h.alignment={vertical:'middle'}; for(let j=2;j<=4;j++) wp.getCell(item.head,j).fill=fill(o.res==='No'?MAG:DEEP); wp.getRow(item.head).height=24;
+      item.blocks.forEach((b,i)=>{
+        wp.mergeCells(b.cap,3,b.cap,4); const c1=wp.getCell(b.cap,2); c1.value=(i+1)+'/'+item.blocks.length; c1.font=F({bold:true,color:{argb:DEEP}}); c1.alignment={horizontal:'center',vertical:'middle'};
+        const c2=wp.getCell(b.cap,3); c2.value=b.p.kind+' · '+b.p.name+'  —  '+b.p.ev; c2.font=F({size:9.5,color:{argb:MUT}}); c2.alignment={wrapText:true,vertical:'middle'}; wp.getRow(b.cap).height=30;
+        for(let q=0;q<b.nrows;q++) wp.getRow(b.img+q).height=15;
+        wp.addImage(imgId(b.p),{tl:{col:2.03,row:b.img-1+0.1},ext:{width:b.w,height:b.h},editAs:'oneCell'});
+      });
+      const bk=wp.getCell(item.back,2); bk.value={text:'← Back to checklist (점검표로 돌아가기)',hyperlink:"#'Checklist'!B"+rowOf[item.ri]}; bk.font=F({color:{argb:LINK},underline:true});
+    });
+  }
   /* machine-readable data (hidden) */
   const wd=wb.addWorksheet('_data'); wd.state='veryHidden';
-  wd.addRow(['app','sire2-selfcheck-export','v1']);
-  wd.addRow(['meta',JSON.stringify({vessel,imo:session.imo,dateFrom:from,dateTo:to,by:meta.by||'',exported:now.toISOString()})]);
-  wd.addRow(['code','result','pic','ev_done','ev_total','ev_json','remark','chapter_remark']);
-  rows.forEach(o=>wd.addRow([o.it.code,o.res,o.a.ric||'',o.done,o.total,JSON.stringify(o.a.ev||{}).slice(0,32000),o.a.remarks||'','']));
+  wd.addRow(['app','sire2-selfcheck-export','v2']);
+  wd.addRow(['meta',JSON.stringify({vessel,imo:session.imo,dateFrom:from,dateTo:to,by:meta.by||'',exported:now.toISOString(),part:P.part,parts:P.parts})]);
+  wd.addRow(['code','result','pic','ev_done','ev_total','ev_json','remark','attachments']);
+  rows.forEach(o=>wd.addRow([o.it.code,o.res,o.a.ric||'',o.done,o.total,JSON.stringify(o.a.ev||{}).slice(0,32000),o.a.remarks||'',o.atts.map(x=>x.k+':'+x.m.name).join(' | ')]));
   CH.forEach(c=>{ if(st.ch[c.n].remark) wd.addRow(['CH'+c.n,'','','','','','',st.ch[c.n].remark]); });
-  const buf=await wb.xlsx.writeBuffer();
-  const ymd=String(now.getFullYear()).slice(2)+pad(now.getMonth()+1)+pad(now.getDate());
-  const name='SIRE2_'+fsafe(vessel)+'_'+ymd+'.xlsx';
-  const ok=await saveFile(name,buf,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-  return ok?name:'';
+  return await wb.xlsx.writeBuffer();
 }
 
 $('#saveFileBtn').addEventListener('click',async()=>{
@@ -1692,7 +1860,7 @@ window.addEventListener('hashchange',()=>{ const mm=location.hash.match(/^#ch(\d
     if(typeof FIND!=='undefined'&&FIND.length) f+='<button type="button" class="toc-link'+(view==='fleet'?' on':'')+'" data-go="fleet"><b>'+FIND.length+'</b><span>Fleet findings<span class="kl"> (선대 지적사항)</span></span></button>';
     $$('tocFt').innerHTML=f;
     const vsl=session&&session.role==='vessel'&&!viewing;
-    $$('tocFiles').innerHTML=vsl?'<span class="ttl">Files · 파일</span><button type="button" class="ex" data-file="export">⤓ Export Excel<span class="kl">엑셀 추출 (회사 보고용)</span></button><button type="button" data-file="save">Save<span class="kl">백업 저장</span></button><button type="button" data-file="load">Load<span class="kl">불러오기</span></button>':'';
+    $$('tocFiles').innerHTML=vsl?'<span class="ttl">Files · 파일</span><button type="button" class="ex" data-file="export">⤓ Export Excel<span class="kl">엑셀 추출 (회사 보고용)</span></button>'+(attMeterHtml()?'<span class="ttl meter">'+attMeterHtml()+'</span>':'')+'<button type="button" data-file="save">Save<span class="kl">백업 저장</span></button><button type="button" data-file="load">Load<span class="kl">불러오기</span></button>'+(PENDING_PARTS.length?'<span class="ttl meter">Remaining parts · 나머지 파일</span>'+PENDING_PARTS.map((p,i)=>'<button type="button" class="ex" data-dlpart="'+i+'">⤓ Part '+(i+2)+' ('+(p.size/1e6).toFixed(1)+' MB)</button>').join(''):''):'';
     $$('tocFiles').style.display=vsl?'':'none';
   }
   function open(){
