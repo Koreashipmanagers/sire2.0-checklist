@@ -752,7 +752,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div class="meta" id="metaBox">
       <label><span>Vessel<span class="kl"> (선박명)</span></span><input id="mVessel" autocomplete="off" data-ph="e.g. vessel name|예: 선박명"></label>
       <label><span>Date<span class="kl"> (점검 기간)</span></span><span class="period"><span class="ymd-wrap"><input class="ymd" inputmode="numeric" maxlength="8" placeholder="YY-MM-DD" autocomplete="off" id="mFrom" aria-label="From"><button type="button" class="ymd-cal" tabindex="-1" aria-label="Calendar">&#128197;</button><input type="date" class="ymd-native" tabindex="-1" aria-hidden="true"></span><span class="tilde">~</span><span class="ymd-wrap"><input class="ymd" inputmode="numeric" maxlength="8" placeholder="YY-MM-DD" autocomplete="off" id="mTo" aria-label="To"><button type="button" class="ymd-cal" tabindex="-1" aria-label="Calendar">&#128197;</button><input type="date" class="ymd-native" tabindex="-1" aria-hidden="true"></span></span></label>
-      <label><span>Checked by<span class="kl"> (점검자)</span></span><input id="mBy" autocomplete="off" data-ph="e.g. Master / C/O|예: 선장 / 일항사"></label>
+      
     </div>
     <div class="sync">
       <button class="btn primary" id="submitBtn" type="button">Export Excel<span class="kl"> (엑셀 추출)</span></button>
@@ -1003,8 +1003,8 @@ function render(){
   fill(); updateKoBanner(); applyPh();
 }
 function fill(){
-  $('#mVessel').value=state.meta.vessel||''; $('#mFrom').value=toYMD(state.meta.dateFrom||(state.meta.date||'').split(' ~ ')[0]||''); $('#mTo').value=toYMD(state.meta.dateTo||''); $('#mBy').value=state.meta.by||'';
-  ['mVessel','mFrom','mTo','mBy'].forEach(id=>$('#'+id).disabled=!!viewing); $('#mVessel').disabled=true;
+  $('#mVessel').value=state.meta.vessel||''; $('#mFrom').value=toYMD(state.meta.dateFrom||(state.meta.date||'').split(' ~ ')[0]||''); $('#mTo').value=toYMD(state.meta.dateTo||''); 
+  ['mVessel','mFrom','mTo'].forEach(id=>$('#'+id).disabled=!!viewing); $('#mVessel').disabled=true;
   updateMetaBar(); updateAttMeter();
   if(view!=='chapter'){ updateNav(); return; }
   const c=byN[cur], st=state.ch[cur];
@@ -1125,7 +1125,7 @@ list.addEventListener('click',e=>{
   if(inp.checked&&inp.dataset.was==='1'){e.preventDefault(); inp.checked=false; inp.dataset.was=''; state.ch[cur].ans[inp.closest('.card').dataset.code].r=''; refresh(); save(cur); return;}
   inp.closest('.result').querySelectorAll('input').forEach(x=>x.dataset.was=''); setTimeout(()=>{inp.dataset.was=inp.checked?'1':'';},0);
 });
-['mVessel','mBy'].forEach(id=>$('#'+id).addEventListener('input',e=>{state.meta[{mVessel:'vessel',mBy:'by'}[id]]=e.target.value; save('meta');}));
+['mVessel'].forEach(id=>$('#'+id).addEventListener('input',e=>{state.meta.vessel=e.target.value; save('meta');}));
 ['mFrom','mTo'].forEach(id=>$('#'+id).addEventListener('input',e=>{ state.meta[id==='mFrom'?'dateFrom':'dateTo']=e.target.value; state.meta.date=(state.meta.dateFrom||'')+(state.meta.dateTo?' ~ '+state.meta.dateTo:''); save('meta'); }));
 
 /* ---------- attachments (stored in IndexedDB on this device) ---------- */
@@ -1373,7 +1373,7 @@ $('#resetBtn').addEventListener('click',()=>{const b=$('#resetBtn');
 /* ---------- export ---------- */
 function csvFor(chs,st0){ const state=st0||window.__curState();
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"'; const L=[];
-  L.push([q('Vessel'),q(state.meta.vessel),q('Date'),q(state.meta.date),q('Checked by'),q(state.meta.by)].join(',')); L.push('');
+  L.push([q('Vessel'),q(state.meta.vessel),q('Date'),q(state.meta.date)].join(',')); L.push('');
   L.push(['Chapter','Code','Core/Routine','Title','Title (Korean)','Company procedure','Description','Description (Korean)','Result','Last date done','PIC','Evidence checked','Evidence records','Fleet findings','Remarks'].map(q).join(','));
   chs.forEach(c=>{ c.items.forEach(it=>{
     const a=state.ch[c.n].ans[it.code], recs=[];
@@ -1454,7 +1454,7 @@ async function openSub(key){
   if(!viewing) myState=state;
   state=stateFromPack(p); viewing=p.meta.vessel||key;
   document.body.classList.add('ro'); $('#roBanner').hidden=false;
-  $('#roMsg').innerHTML='Viewing '+esc(viewing)+(p.meta.imo?' (IMO '+esc(p.meta.imo)+')':'')+' – read only'+K('선박 점검 현황 열람, 읽기 전용')+' | Date'+K('점검일')+' '+esc(p.meta.date||'-')+' | Checked by'+K('점검자')+' '+esc(p.meta.by||'-');
+  $('#roMsg').innerHTML='Viewing '+esc(viewing)+(p.meta.imo?' (IMO '+esc(p.meta.imo)+')':'')+' – read only'+K('선박 점검 현황 열람, 읽기 전용')+' | Date'+K('점검일')+' '+esc(p.meta.date||'-');
   view='chapter'; cur=2; setFilter('all'); render(); window.scrollTo(0,0);
 }
 function exitView(){ if(!viewing) return; state=myState; myState=null; viewing=null; document.body.classList.remove('ro'); $('#roBanner').hidden=true; if(session&&session.role==='admin'){ view='subs'; loadSubs(); } render(); }
@@ -1474,14 +1474,14 @@ function renderSubs(){
   document.title='SIRE 2.0 – Vessel status';
   $('#prevCh').disabled=true; $('#nextCh').disabled=true; $('#chSelect').value='subs';
   const fmt=s=>{ try{ return new Date(s).toLocaleString('en-GB',{year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(e){ return s||''; } };
-  let html='<div class="fl-sum"><p>Check status uploaded by each vessel. Data arrives when a vessel presses Save or Submission (automatically once the vessel is online). "Submitted" shows vessels that pressed Submission.'+KB('각 선박이 올린 점검 현황입니다. 선박이 저장 또는 Submission을 누르면 (인터넷이 연결되는 대로 자동으로) 올라옵니다. Submission을 누른 선박은 "Submitted"로 표시됩니다.')+'</p>'+
+  let html='<div class="fl-sum"><p>Check status uploaded by each vessel. Entries upload automatically whenever the vessel is online. "Submitted" shows vessels that pressed Export Excel.'+KB('각 선박이 올린 점검 현황입니다. 선박이 인터넷에 연결될 때마다 입력 내용이 자동으로 올라옵니다. 엑셀 추출을 누른 선박은 "Submitted"로 표시됩니다.')+'</p>'+
     '<p class="subs-actions"><button class="btn primary" id="subsReload" type="button">Refresh'+K('새로고침')+'</button> <button class="btn" id="subsPick" type="button">Import file from email'+K('이메일로 받은 파일 불러오기')+'</button></p>'+
     (inClaude?'':'<details class="srv"'+(serverUrl()&&lsGet('sire2-admin-key')?'':' open')+'><summary>Server settings'+K('서버 설정')+'</summary><label><span>Google web app URL'+K('구글 웹앱 주소')+'</span><input id="srvUrl" spellcheck="false" value="'+esc(serverUrl())+'" placeholder="https://script.google.com/macros/s/.../exec"></label><label><span>Admin key'+K('관리자 키')+'</span><input id="srvKey" type="password" value="'+esc(lsGet('sire2-admin-key')||'')+'"></label><button class="btn" id="srvSave" type="button">Save and refresh'+K('저장 후 새로고침')+'</button></details>')+
     (srvMsg?'<p class="subs-msg">'+esc(srvMsg)+'</p>':'')+(subsMsg?'<p class="subs-msg">'+esc(subsMsg)+'</p>':'')+((dbNs||!inClaude)?'':'<p class="subs-msg">Server not connected.'+KB('서버에 연결되지 않았습니다.')+'</p>')+'</div>';
   if(!SUBS.length) html+='<p class="empty" style="display:block">No vessel data uploaded yet.'+KB('아직 올라온 선박 현황이 없습니다.')+'</p>';
   SUBS.forEach(s=>{ const st=s.stats||{done:0,total:1,y:0,n:0,na:0}; const pct=Math.round(st.done/Math.max(1,st.total)*100); const sub=s.status==='submitted'||!!s.submittedAt;
     html+='<article class="subcard'+(sub?' done':'')+'"><div class="sub-h"><h3>'+esc(s.vessel||s.key)+'</h3>'+(s.imo?'<span class="sub-imo">IMO '+esc(s.imo)+'</span>':'')+'<span class="sub-st '+(sub?'ok':'wip')+'">'+(sub?'Submitted'+K('제출 완료')+' '+esc(fmt(s.submittedAt)):'In progress'+K('작성 중'))+'</span></div>'+
-      '<p class="sub-meta">Last update'+K('최종 업로드')+' '+esc(fmt(s.updatedAt||s.submittedAt))+' | Date'+K('점검일')+' '+esc(s.date||'-')+' | Checked by'+K('점검자')+' '+esc(s.by||'-')+(s.local?' | This device only'+K('이 기기에만 저장'):'')+'</p>'+
+      '<p class="sub-meta">Last update'+K('최종 업로드')+' '+esc(fmt(s.updatedAt||s.submittedAt))+' | Date'+K('점검일')+' '+esc(s.date||'-')+(s.local?' | This device only'+K('이 기기에만 저장'):'')+'</p>'+
       '<div class="sub-bar"><i style="width:'+pct+'%"></i></div>'+
       '<p class="sub-stats"><b>'+pct+'%</b> done'+K('완료')+' '+st.done+'/'+st.total+' <span class="y">Yes '+st.y+'</span> <span class="n">No '+st.n+'</span> <span>N/A '+st.na+'</span></p>'+
       '<p class="subs-actions"><button class="btn primary" type="button" data-open="'+esc(s.key)+'">View checklist'+K('점검표 열람')+'</button></p></article>'; });
@@ -1591,12 +1591,11 @@ function updateMetaBar(){
   const m=state.meta||{}, from=toYMD(m.dateFrom||(m.date||'').split(' ~ ')[0]||''), to=toYMD(m.dateTo||'');
   const parts=[esc(m.vessel||(session&&session.vessel)||'Vessel')];
   parts.push(from?esc(from)+(to?' ~ '+esc(to):''):'<i>No dates</i>');
-  parts.push(m.by?esc(m.by):'<i>No checker</i>');
   $('#metaBarTxt').innerHTML=parts.join('<span class="mb-dot">·</span>');
-  if(!metaTouched){ const ok=!!(from&&m.by); document.body.classList.toggle('meta-closed',ok); $('#metaBar').setAttribute('aria-expanded',ok?'false':'true'); }
+  if(!metaTouched){ const ok=!!from; document.body.classList.toggle('meta-closed',ok); $('#metaBar').setAttribute('aria-expanded',ok?'false':'true'); }
 }
 $('#metaBar').addEventListener('click',()=>{ metaTouched=true; const closed=document.body.classList.toggle('meta-closed'); $('#metaBar').setAttribute('aria-expanded',closed?'false':'true'); if(!closed) setTimeout(()=>{ const f=$('#mFrom'); if(f&&!f.value) f.focus(); },50); });
-['mFrom','mTo','mBy'].forEach(id=>$('#'+id).addEventListener('input',()=>{ metaTouched=true; updateMetaBar(); }));
+['mFrom','mTo'].forEach(id=>$('#'+id).addEventListener('input',()=>{ metaTouched=true; updateMetaBar(); }));
 
 /* ---------- mobile notices (sync note is hidden on phones) ---------- */
 (function(){ const note=$('#syncNote'), toast=document.getElementById('appToast'); if(!note||!toast) return; let t=null;
@@ -1696,7 +1695,7 @@ async function buildBook(P){
   ws.getCell('B2').value='SIRE 2.0 Self-checklist Report'+partTxt; ws.getCell('B2').font=F({size:18,bold:true,color:{argb:NAVY}});
   ws.getCell('B3').value='SIRE 2.0 자체점검 결과 보고서'+(P.parts>1?(' (파일 '+P.part+'/'+P.parts+')'):''); ws.getCell('B3').font=F({size:11,color:{argb:MUT}});
   const nAtt=rows.reduce((n,o)=>n+o.atts.length,0);
-  [['Vessel (선박명)',vessel],['IMO',String(session.imo||'')],['Inspection period (점검 기간)',from?(from+(to?' ~ '+to:'')):''],['Checked by (점검자)',meta.by||''],['Exported (추출 일시)',stamp],['Attachments (첨부)',nAtt?(nAtt+' files'+(P.parts>1?' – photos in this file: '+pics.length+' (사진은 '+P.parts+'개 파일에 나뉘어 있음)':'')):'None']].forEach((p,k)=>{ const r=5+k; ws.getCell(r,2).value=p[0]; ws.getCell(r,2).font=F({color:{argb:MUT}}); ws.getCell(r,4).value=p[1]; ws.getCell(r,4).font=F({size:11,bold:true,color:{argb:NAVY}}); });
+  [['Vessel (선박명)',vessel],['IMO',String(session.imo||'')],['Inspection period (점검 기간)',from?(from+(to?' ~ '+to:'')):''],['Exported (추출 일시)',stamp],['Attachments (첨부)',nAtt?(nAtt+' files'+(P.parts>1?' – photos in this file: '+pics.length+' (사진은 '+P.parts+'개 파일에 나뉘어 있음)':'')):'None']].forEach((p,k)=>{ const r=5+k; ws.getCell(r,2).value=p[0]; ws.getCell(r,2).font=F({color:{argb:MUT}}); ws.getCell(r,4).value=p[1]; ws.getCell(r,4).font=F({size:11,bold:true,color:{argb:NAVY}}); });
   const R0=12; ws.getCell('B'+(R0-1)).value='Results by chapter (장별 결과)'; ws.getCell('B'+(R0-1)).font=F({size:12,bold:true,color:{argb:NAVY}});
   ['Ch','Chapter','장','Questions','Yes','No','N/A','Open','Progress'].forEach((h,j)=>{ const cl=ws.getCell(R0,2+j); cl.value=h; cl.font=F({bold:true,color:{argb:'FFFFFFFF'}}); cl.fill=fill(NAVY); cl.alignment={horizontal:'center',vertical:'middle'}; cl.border=bd; });
   const T={t:0,y:0,n:0,na:0};
@@ -1781,7 +1780,7 @@ async function buildBook(P){
   /* machine-readable data (hidden) */
   const wd=wb.addWorksheet('_data'); wd.state='veryHidden';
   wd.addRow(['app','sire2-selfcheck-export','v2']);
-  wd.addRow(['meta',JSON.stringify({vessel,imo:session.imo,dateFrom:from,dateTo:to,by:meta.by||'',exported:now.toISOString(),part:P.part,parts:P.parts})]);
+  wd.addRow(['meta',JSON.stringify({vessel,imo:session.imo,dateFrom:from,dateTo:to,exported:now.toISOString(),part:P.part,parts:P.parts})]);
   wd.addRow(['code','result','pic','ev_done','ev_total','ev_json','remark','attachments']);
   rows.forEach(o=>wd.addRow([o.it.code,o.res,o.a.ric||'',o.done,o.total,JSON.stringify(o.a.ev||{}).slice(0,32000),o.a.remarks||'',o.atts.map(x=>x.k+':'+x.m.name).join(' | ')]));
   CH.forEach(c=>{ if(st.ch[c.n].remark) wd.addRow(['CH'+c.n,'','','','','','',st.ch[c.n].remark]); });
@@ -1839,7 +1838,7 @@ window.addEventListener('hashchange',()=>{ const mm=location.hash.match(/^#ch(\d
   function build(){
     let all=0,tot=0; CH.forEach(c=>{const st=chStats(c); all+=st.done; tot+=st.total;});
     const pct=tot?Math.round(all/tot*100):0, vs=(state.meta&&state.meta.vessel)||(session&&session.vessel)||'';
-    $$('tocSub').textContent='목차'+(vs?' · '+vs:'');
+    $$('tocSub').textContent=(koOn()?'목차':'')+(koOn()&&vs?' · ':'')+(vs||'');
     $$('tocOv').innerHTML='<div class="row"><span>Overall<span class="kl"> (전체 진행률)</span></span><span><b>'+pct+'%</b> &nbsp;'+all+'/'+tot+'</span></div><div class="bar"><i style="width:'+pct+'%"></i></div>';
     const cs=view==='chapter'?curSec():null;
     let h='';
@@ -1859,7 +1858,7 @@ window.addEventListener('hashchange',()=>{ const mm=location.hash.match(/^#ch(\d
     if(typeof FIND!=='undefined'&&FIND.length) f+='<button type="button" class="toc-link'+(view==='fleet'?' on':'')+'" data-go="fleet"><b>'+FIND.length+'</b><span>Fleet findings<span class="kl"> (선대 지적사항)</span></span></button>';
     $$('tocFt').innerHTML=f;
     const vsl=session&&session.role==='vessel'&&!viewing;
-    $$('tocFiles').innerHTML=vsl?'<span class="ttl">Files · 파일</span><button type="button" class="ex" data-file="export">⤓ Export Excel<span class="kl">엑셀 추출 (회사 보고용)</span></button>'+(attMeterHtml()?'<span class="ttl meter">'+attMeterHtml()+'</span>':'')+'<button type="button" data-file="save">Save<span class="kl">백업 저장</span></button><button type="button" data-file="load">Load<span class="kl">불러오기</span></button>'+(PENDING_PARTS.length?'<span class="ttl meter">Remaining parts · 나머지 파일</span>'+PENDING_PARTS.map((p,i)=>'<button type="button" class="ex" data-dlpart="'+i+'">⤓ Part '+(i+2)+' ('+(p.size/1e6).toFixed(1)+' MB)</button>').join(''):''):'';
+    $$('tocFiles').innerHTML=vsl?'<span class="ttl">Files'+(koOn()?' · 파일':'')+'</span><button type="button" class="ex" data-file="export">⤓ Export Excel<span class="kl">엑셀 추출 (회사 보고용)</span></button>'+(attMeterHtml()?'<span class="ttl meter">'+attMeterHtml()+'</span>':'')+'<button type="button" data-file="save">Save<span class="kl">백업 저장</span></button><button type="button" data-file="load">Load<span class="kl">불러오기</span></button>'+(PENDING_PARTS.length?'<span class="ttl meter">Remaining parts'+(koOn()?' · 나머지 파일':'')+'</span>'+PENDING_PARTS.map((p,i)=>'<button type="button" class="ex" data-dlpart="'+i+'">⤓ Part '+(i+2)+' ('+(p.size/1e6).toFixed(1)+' MB)</button>').join(''):''):'';
     $$('tocFiles').style.display=vsl?'':'none';
   }
   function open(){
