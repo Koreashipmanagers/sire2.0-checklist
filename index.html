@@ -630,6 +630,46 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .toc-link.on b{color:#fff}
 }
 @media print{.toc,.toc-dim,.toc-btn{display:none!important}}
+
+/* ===== Login fit, vessel bar, files, notices ===== */
+.login{width:100%;box-sizing:border-box}
+.login-box{grid-template-columns:minmax(0,1fr)}
+.login-box input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box}
+.login-box .btn{width:100%;box-sizing:border-box}
+.meta-bar{display:none}
+.app-toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:62;width:min(92vw,440px);background:#10233F;color:#EAF1F4;border-radius:10px;padding:12px 16px;font-size:13.5px;line-height:1.45;box-shadow:0 8px 24px rgba(5,15,28,.32);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.app-toast.on{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.app-toast .kb{display:block;color:#9FB4C6;margin-top:2px}
+.done-card{margin:18px 0 8px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--green-soft);border:1px solid var(--green);border-radius:8px;padding:16px 18px}
+.done-card .dc-txt{flex:1 1 260px}
+.done-card h3{margin:0;font-family:var(--cond);font-size:21px;font-weight:600;color:var(--ink)}
+.done-card p{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+.done-card .btn{padding:11px 18px;font-size:14.5px;border-radius:8px}
+#submitBtn::before{content:"⤓ ";font-weight:700}
+@media (max-width:920px){
+  .meta-bar{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:11px 14px;margin:0 0 12px;cursor:pointer;font:inherit;font-size:14px}
+  .meta-bar .mb-ic{flex:none;color:var(--depth-ink)}
+  .meta-bar .mb-main{flex:1 1 auto;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta-bar .mb-main i{font-style:normal;font-weight:400;color:var(--magenta)}
+  .meta-bar .mb-dot{color:var(--muted);margin:0 6px;font-weight:400}
+  .meta-bar .mb-edit{flex:none;font-size:12.5px;color:var(--depth-ink);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+  body:not(.meta-closed) .meta-bar{border-bottom-left-radius:0;border-bottom-right-radius:0;margin-bottom:0;border-bottom-color:transparent}
+  body:not(.meta-closed) .meta-bar .mb-edit{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  body:not(.meta-closed) .meta{border-top-left-radius:0;border-top-right-radius:0;border-top:0}
+  body.meta-closed .meta{display:none}
+  .sync,#subsLink,#fleetLink,.save{display:none!important}
+  .done-card{flex-direction:column;align-items:stretch;border-radius:10px}
+  .done-card .dc-txt{flex:none}
+  .done-card h3{font-size:19px;line-height:1.25}
+  .done-card .btn{width:100%}
+  .toc-files{border-top:1px solid var(--line);padding:10px 14px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .toc-files .ttl{grid-column:1/-1;font-size:11.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+  .toc-files button{border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:10px 8px;font:inherit;font-size:13.5px;cursor:pointer;line-height:1.25}
+  .toc-files button .kl{display:block;font-size:11.5px;color:var(--muted)}
+  .toc-files .ex{grid-column:1/-1;background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600;font-size:14.5px;padding:12px}
+  .toc-files .ex .kl{color:var(--band-muted)}
+  .toc-ft{padding-top:8px}
+}
 </style>
 </head>
 <body class="show-ko locked">
@@ -668,27 +708,30 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div class="strip-legend" id="stripLegend"><span id="firstCode"></span><span id="pct"></span><span id="lastCode"></span></div>
   </div>
 </header>
+<div class="app-toast" id="appToast" role="status"></div>
 <div class="toc-dim" id="tocDim"></div>
 <nav class="toc" id="toc" aria-label="Contents" aria-hidden="true">
   <div class="toc-h"><div><h2>Contents</h2><p id="tocSub">목차</p></div><button type="button" class="toc-x" id="tocClose" aria-label="Close">&times;</button></div>
   <div class="toc-ov" id="tocOv"></div>
   <div class="toc-list" id="tocList"></div>
   <div class="toc-ft" id="tocFt"></div>
+  <div class="toc-files" id="tocFiles"></div>
 </nav>
 
 <div class="wrap">
   <aside>
     <div class="who"><span id="whoTxt"></span><button class="btn" id="logoutBtn" type="button">Log out<span class="kl"> (로그아웃)</span></button></div>
-    <div class="meta">
+    <button type="button" class="meta-bar" id="metaBar" aria-expanded="true" aria-controls="metaBox"><span class="mb-ic" aria-hidden="true">⚓</span><span class="mb-main" id="metaBarTxt">Vessel info</span><span class="mb-edit">Edit<span class="kl"> (수정)</span></span></button>
+    <div class="meta" id="metaBox">
       <label><span>Vessel<span class="kl"> (선박명)</span></span><input id="mVessel" autocomplete="off" data-ph="e.g. vessel name|예: 선박명"></label>
       <label><span>Date<span class="kl"> (점검 기간)</span></span><span class="period"><span class="ymd-wrap"><input class="ymd" inputmode="numeric" maxlength="8" placeholder="YY-MM-DD" autocomplete="off" id="mFrom" aria-label="From"><button type="button" class="ymd-cal" tabindex="-1" aria-label="Calendar">&#128197;</button><input type="date" class="ymd-native" tabindex="-1" aria-hidden="true"></span><span class="tilde">~</span><span class="ymd-wrap"><input class="ymd" inputmode="numeric" maxlength="8" placeholder="YY-MM-DD" autocomplete="off" id="mTo" aria-label="To"><button type="button" class="ymd-cal" tabindex="-1" aria-label="Calendar">&#128197;</button><input type="date" class="ymd-native" tabindex="-1" aria-hidden="true"></span></span></label>
       <label><span>Checked by<span class="kl"> (점검자)</span></span><input id="mBy" autocomplete="off" data-ph="e.g. Master / C/O|예: 선장 / 일항사"></label>
     </div>
     <div class="sync">
-      <button class="btn primary" id="submitBtn" type="button">Submission<span class="kl"> (제출)</span></button>
+      <button class="btn primary" id="submitBtn" type="button">Export Excel<span class="kl"> (엑셀 추출)</span></button>
       <div class="sync-row"><button class="btn" id="saveFileBtn" type="button">Save<span class="kl"> (저장)</span></button><button class="btn" id="loadFileBtn" type="button">Load<span class="kl"> (불러오기)</span></button></div>
       <input type="file" id="loadFile" accept=".json,application/json" hidden>
-      <p class="sync-note" id="syncNote">Save creates a file of your entries; Load it after logging in to continue. Press Submission when the check is complete.<span class="kl kb">저장하면 입력 내용이 파일로 만들어지고, 로그인 후 불러오면 이어서 작성할 수 있습니다. 점검을 마치면 Submission을 누르세요.</span></p>
+      <p class="sync-note" id="syncNote">Export Excel creates the report file to email to the office. Save / Load keeps a backup of your entries.<span class="kl kb">엑셀 추출을 누르면 회사에 보낼 보고서 파일이 만들어집니다. 저장/불러오기는 입력 내용 백업용입니다.</span></p>
     </div>
     <button type="button" class="fleet-link subs-link" id="subsLink"><span class="fl-n" id="subsCount">0</span><span>Vessel status<small class="kl">(선박 현황)</small></span></button>
     <button type="button" class="fleet-link" id="fleetLink"><span class="fl-n" id="fleetCount">0</span><span>Fleet findings<small class="kl">(선대 지적사항)</small></span></button>
@@ -907,7 +950,7 @@ function render(){
        (it.act&&it.act.length?'<details><summary>Inspector Actions'+K('점검관 확인사항')+'</summary>'+refList(code,it.act)+'</details>':'')+
        (it.neg&&it.neg.length?'<details class="negd"><summary>Negative Observations'+K('지적 사례')+' <span class="ev-count">'+it.neg.length+'</span></summary>'+refList(code,it.neg)+'</details>':'')+
        ((it.pubs&&it.pubs.length)||it.obj?'<details><summary>Objective / Publications'+K('목적·근거')+'</summary>'+(it.obj?'<p class="obj">'+esc(it.obj)+kspan(code,it.obj)+'</p>':'')+'<ul class="ground">'+(it.pubs||[]).map(g=>'<li>'+esc(g)+'</li>').join('')+'</ul></details>':'')+
-       '<textarea class="remarks" data-f="remarks" data-ph="Remark|비고" aria-label="'+code+' remark"></textarea>'+
+       '<textarea class="remarks" data-f="remarks" data-ph="Remark – what, since when, why|비고: 무엇이, 언제부터, 왜 안 됐는지" aria-label="'+code+' remark"></textarea>'+
        '</div></article>';
     });
   });
@@ -920,6 +963,9 @@ function render(){
     '<p class="chr-hint">Notes, open items and follow-up actions for this whole chapter.<span class="chr-hint-ko ko-h2">이 장 전체에 대한 특이사항, 미결 항목, 후속 조치를 기록하세요.</span></p>'+
     '<textarea id="chRemark" rows="8" data-ph="Write your chapter remark here|이 장의 비고를 입력하세요" aria-label="Chapter '+c.n+' remark"></textarea>'+
   '</section>';
+  if(c.n===CH[CH.length-1].n && session && session.role==='vessel' && !viewing){
+    html+='<section class="done-card"><div class="dc-txt"><h3>Finished the checklist?<span class="kl"> (점검을 마치셨나요?)</span></h3><p>Export the Excel report and email it to the office.<span class="kl kb">엑셀 보고서를 추출해서 회사로 이메일 보내주세요.</span></p></div><button type="button" class="btn primary" data-export="1">Export Excel<span class="kl"> (엑셀 추출)</span></button></section>';
+  }
   $('#list').innerHTML=html;
   const strip=$('#strip'); strip.style.setProperty('--n',c.items.length); strip.classList.toggle('dense',c.items.length>40);
   strip.innerHTML=c.items.map(it=>'<button class="tick'+(findingsFor(it).length?' ff':'')+'" type="button" data-go="'+it.code+'" aria-label="'+it.code+'"><span>'+it.code+'</span></button>').join('');
@@ -931,6 +977,7 @@ function render(){
 function fill(){
   $('#mVessel').value=state.meta.vessel||''; $('#mFrom').value=toYMD(state.meta.dateFrom||(state.meta.date||'').split(' ~ ')[0]||''); $('#mTo').value=toYMD(state.meta.dateTo||''); $('#mBy').value=state.meta.by||'';
   ['mVessel','mFrom','mTo','mBy'].forEach(id=>$('#'+id).disabled=!!viewing); $('#mVessel').disabled=true;
+  updateMetaBar();
   if(view!=='chapter'){ updateNav(); return; }
   const c=byN[cur], st=state.ch[cur];
   c.items.forEach(it=>{
@@ -1455,18 +1502,125 @@ function startSession(){
 $('#logoutBtn').addEventListener('click',()=>{ session=null; location.reload(); });
 $('#submitBtn').addEventListener('click',async()=>{
   if(viewing||!session||session.role!=='vessel') return;
-  state.meta.submittedAt=new Date().toISOString(); state.meta.vessel=session.vessel; save('meta');
-  if(useGoogle()){
-    $('#syncNote').innerHTML='Uploading…'+K('업로드 중');
-    const ok=await postServer('submission');
-    $('#syncNote').innerHTML=ok?('Submitted to the office ('+fmtT()+').'+KB('제출 완료: 관리자가 확인할 수 있습니다.')):('No internet now – the submission is kept and will upload automatically when connected.'+KB('지금은 인터넷이 연결되지 않았습니다. 제출 내용은 보관되며 인터넷이 연결되면 자동으로 업로드됩니다.'));
-    return;
-  }
-  if(dbNs&&navigator.onLine!==false){ $('#syncNote').innerHTML='Uploading…'+K('업로드 중'); await syncNow(); }
-  if(dbNs&&!pendingCount()) $('#syncNote').innerHTML='Submitted to the office ('+fmtT()+').'+KB('제출 완료: 관리자가 확인할 수 있습니다.');
-  else if(inClaude) $('#syncNote').innerHTML='Submission saved on this device ('+fmtT()+'). It will upload automatically when connected.'+KB('제출 내용이 이 기기에 저장되었습니다. 인터넷이 연결되면 자동으로 업로드됩니다.');
-  else $('#syncNote').innerHTML='Submission saved on this device ('+fmtT()+'). Press Save and email the file to the office.'+KB('제출 내용이 이 기기에 저장되었습니다. 저장을 눌러 만든 파일을 이메일로 회사에 보내세요.');
+  const btn=$('#submitBtn'); if(btn.dataset.busy) return; btn.dataset.busy='1';
+  const label=btn.innerHTML; btn.innerHTML='Exporting…'+K('추출 중');
+  let name='';
+  try{ name=await exportXlsx(); }
+  catch(err){ console.error(err); btn.innerHTML=label; delete btn.dataset.busy; $('#syncNote').innerHTML='Could not create the Excel file. Please try again.'+KB('엑셀 파일을 만들지 못했습니다. 다시 시도해 주세요.'); return; }
+  btn.innerHTML=label; delete btn.dataset.busy;
+  if(!name) return;
+  state.meta.submittedAt=new Date().toISOString(); state.meta.exportedAt=state.meta.submittedAt; state.meta.vessel=session.vessel; save('meta');
+  $('#syncNote').innerHTML='Excel report created: '+esc(name)+'. Email this file to the office.'+KB('엑셀 보고서가 만들어졌습니다. 이 파일을 회사로 이메일 보내주세요.');
+  try{ if(useGoogle()) await postServer('submission'); else if(dbNs&&navigator.onLine!==false) await syncNow(); }catch(e){}
 });
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-export]'); if(b) $('#submitBtn').click(); });
+
+/* ---------- vessel info bar ---------- */
+let metaTouched=false;
+function updateMetaBar(){
+  const m=state.meta||{}, from=toYMD(m.dateFrom||(m.date||'').split(' ~ ')[0]||''), to=toYMD(m.dateTo||'');
+  const parts=[esc(m.vessel||(session&&session.vessel)||'Vessel')];
+  parts.push(from?esc(from)+(to?' ~ '+esc(to):''):'<i>No dates</i>');
+  parts.push(m.by?esc(m.by):'<i>No checker</i>');
+  $('#metaBarTxt').innerHTML=parts.join('<span class="mb-dot">·</span>');
+  if(!metaTouched){ const ok=!!(from&&m.by); document.body.classList.toggle('meta-closed',ok); $('#metaBar').setAttribute('aria-expanded',ok?'false':'true'); }
+}
+$('#metaBar').addEventListener('click',()=>{ metaTouched=true; const closed=document.body.classList.toggle('meta-closed'); $('#metaBar').setAttribute('aria-expanded',closed?'false':'true'); if(!closed) setTimeout(()=>{ const f=$('#mFrom'); if(f&&!f.value) f.focus(); },50); });
+['mFrom','mTo','mBy'].forEach(id=>$('#'+id).addEventListener('input',()=>{ metaTouched=true; updateMetaBar(); }));
+
+/* ---------- mobile notices (sync note is hidden on phones) ---------- */
+(function(){ const note=$('#syncNote'), toast=document.getElementById('appToast'); if(!note||!toast) return; let t=null;
+  new MutationObserver(()=>{ if(window.innerWidth>920) return; toast.innerHTML=note.innerHTML; toast.classList.add('on'); clearTimeout(t); t=setTimeout(()=>toast.classList.remove('on'),6000); }).observe(note,{childList:true,subtree:true,characterData:true});
+  toast.addEventListener('click',()=>toast.classList.remove('on'));
+})();
+
+/* ---------- Excel export ---------- */
+function loadExcelJS(){ if(window.ExcelJS) return Promise.resolve(); return new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='exceljs.min.js'; sc.onload=()=>res(); sc.onerror=()=>rej(new Error('exceljs')); document.head.appendChild(sc); }); }
+async function exportXlsx(){
+  await loadExcelJS();
+  const X=window.ExcelJS, wb=new X.Workbook(), st=state, meta=st.meta||{};
+  wb.creator='SIRE 2.0 Self-checklist'; wb.created=new Date(); wb.calcProperties.fullCalcOnLoad=true;
+  const NAVY='FF10233F', DEEP='FF24476B', PALE='FFD5E5EB', MAG='FFB0177A', GRN='FF1E7656', MUT='FF56677A', LINE='FFC6D2D6';
+  const F=(o)=>Object.assign({name:'Arial',size:10},o||{});
+  const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
+  const bd={top:{style:'thin',color:{argb:LINE}},left:{style:'thin',color:{argb:LINE}},bottom:{style:'thin',color:{argb:LINE}},right:{style:'thin',color:{argb:LINE}}};
+  const RES={yes:'Yes',no:'No',na:'N/A'};
+  const vessel=meta.vessel||session.vessel||'', from=toYMD(meta.dateFrom||(meta.date||'').split(' ~ ')[0]||''), to=toYMD(meta.dateTo||'');
+  const now=new Date(), pad=n=>String(n).padStart(2,'0'), stamp=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+' '+pad(now.getHours())+':'+pad(now.getMinutes());
+  const rows=[];
+  CH.forEach(c=>c.items.forEach(it=>{
+    const a=st.ch[c.n].ans[it.code], recs=[];
+    (it.ev||[]).forEach((e,i)=>{ if(e.hd||e.del) return; const add=(k,t)=>{const v=a.ev[k]; if(v&&(v.c||v.n||v.na)) recs.push((v.c?'[✓] ':'[ ] ')+t+(v.na?': N/A':(v.n?': '+v.n:'')));}; add(String(i),e.t); (e.items||[]).forEach((x,j)=>{ if(!x.del) add(i+'.'+j,x.t); }); });
+    const fs=findingsFor(it);
+    rows.push({c,it,a,res:RES[a.r]||'',done:Object.values(a.ev).filter(e=>e&&e.c).length,total:countEv(it),recs:recs.join('\n'),proc:procText(it),fl:fs.length?(fs.length+((REPEAT[it.code]||(it.refs||[]).some(r=>REPEAT[r]))?' (Repeat)':'')):''});
+  }));
+  /* Summary */
+  const ws=wb.addWorksheet('Summary',{views:[{showGridLines:false}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  ws.columns=[{width:2},{width:6},{width:38},{width:22},{width:11},{width:8},{width:8},{width:8},{width:8},{width:12}];
+  ws.getCell('B2').value='SIRE 2.0 Self-checklist Report'; ws.getCell('B2').font=F({size:18,bold:true,color:{argb:NAVY}});
+  ws.getCell('B3').value='SIRE 2.0 자체점검 결과 보고서'; ws.getCell('B3').font=F({size:11,color:{argb:MUT}});
+  [['Vessel (선박명)',vessel],['IMO',String(session.imo||'')],['Inspection period (점검 기간)',from?(from+(to?' ~ '+to:'')):''],['Checked by (점검자)',meta.by||''],['Exported (추출 일시)',stamp]].forEach((p,k)=>{ const r=5+k; ws.getCell(r,2).value=p[0]; ws.getCell(r,2).font=F({color:{argb:MUT}}); ws.getCell(r,4).value=p[1]; ws.getCell(r,4).font=F({size:11,bold:true,color:{argb:NAVY}}); });
+  ws.getCell('B10').value='Results by chapter (장별 결과)'; ws.getCell('B10').font=F({size:12,bold:true,color:{argb:NAVY}});
+  const R0=11; ['Ch','Chapter','장','Questions','Yes','No','N/A','Open','Progress'].forEach((h,j)=>{ const cl=ws.getCell(R0,2+j); cl.value=h; cl.font=F({bold:true,color:{argb:'FFFFFFFF'}}); cl.fill=fill(NAVY); cl.alignment={horizontal:'center',vertical:'middle'}; cl.border=bd; });
+  CH.forEach((c,k)=>{ const r=R0+1+k, s2=chStats(c);
+    const v=[c.n,c.en,c.ko,{formula:'COUNTIF(Checklist!$A:$A,B'+r+')',result:s2.total},{formula:'COUNTIFS(Checklist!$A:$A,$B'+r+',Checklist!$F:$F,"Yes")',result:s2.y},{formula:'COUNTIFS(Checklist!$A:$A,$B'+r+',Checklist!$F:$F,"No")',result:s2.n},{formula:'COUNTIFS(Checklist!$A:$A,$B'+r+',Checklist!$F:$F,"N/A")',result:s2.na},{formula:'E'+r+'-F'+r+'-G'+r+'-H'+r,result:s2.total-s2.done},{formula:'IF(E'+r+'=0,0,(F'+r+'+G'+r+'+H'+r+')/E'+r+')',result:s2.total?s2.done/s2.total:0}];
+    v.forEach((x,j)=>{ const cl=ws.getCell(r,2+j); cl.value=x; cl.border=bd; cl.font=F(j===5?{bold:true,color:{argb:MAG}}:{}); cl.alignment={horizontal:(j===1||j===2)?'left':'center',vertical:'middle'}; if(k%2) cl.fill=fill('FFF4F7F6'); });
+    ws.getCell(r,10).numFmt='0%'; });
+  const rt=R0+1+CH.length; let T={t:0,y:0,n:0,na:0}; CH.forEach(c=>{const s2=chStats(c); T.t+=s2.total; T.y+=s2.y; T.n+=s2.n; T.na+=s2.na;});
+  const tv=['Total','','합계'].concat(['E','F','G','H'].map((L,j)=>({formula:'SUM('+L+(R0+1)+':'+L+(rt-1)+')',result:[T.t,T.y,T.n,T.na][j]})),[{formula:'SUM(I'+(R0+1)+':I'+(rt-1)+')',result:T.t-T.y-T.n-T.na},{formula:'IF(E'+rt+'=0,0,(F'+rt+'+G'+rt+'+H'+rt+')/E'+rt+')',result:T.t?(T.y+T.n+T.na)/T.t:0}]);
+  tv.splice(3,4,...tv.slice(3,7)); 
+  const tvals=['Total','','합계',tv[3],tv[4],tv[5],tv[6],tv[7],tv[8]];
+  tvals.forEach((x,j)=>{ const cl=ws.getCell(rt,2+j); cl.value=x; cl.font=F({bold:true,color:{argb:NAVY}}); cl.fill=fill(PALE); cl.border=bd; cl.alignment={horizontal:(j===1||j===2)?'left':'center'}; });
+  ws.getCell(rt,10).numFmt='0%';
+  ws.getCell(rt+2,2).value='Legend (범례): Yes = 적합 · No = 부적합(조치 필요, "No items" 시트 참조) · N/A = 해당 없음 · Open = 미응답'; ws.getCell(rt+2,2).font=F({size:9,color:{argb:MUT}});
+  /* Checklist */
+  const wc=wb.addWorksheet('Checklist',{views:[{state:'frozen',xSplit:2,ySplit:1,showGridLines:false}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'1:1'}});
+  const H=['Ch','Code','Type','Question title (질문 제목)','Question (질문)','Result','PIC','Evidence','Evidence records (증빙 기록)','Company procedure (회사 절차)','Fleet findings (선대 지적)','Remarks (비고)'];
+  wc.columns=[5,8,10,30,58,9,9,9,40,16,12,40].map(w=>({width:w}));
+  H.forEach((h,j)=>{ const cl=wc.getCell(1,1+j); cl.value=h; cl.font=F({bold:true,color:{argb:'FFFFFFFF'}}); cl.fill=fill(NAVY); cl.alignment={horizontal:'center',vertical:'middle',wrapText:true}; cl.border=bd; });
+  wc.getRow(1).height=30;
+  let r=2, lastSec='', lastCh=null;
+  rows.forEach(o=>{
+    if(o.c!==lastCh){ lastCh=o.c; lastSec=''; wc.mergeCells(r,2,r,12); const cl=wc.getCell(r,2); cl.value='Chapter '+o.c.n+'. '+o.c.en+'  ('+o.c.ko+')'; cl.font=F({size:11,bold:true,color:{argb:'FFFFFFFF'}}); cl.alignment={vertical:'middle'}; for(let j=1;j<=12;j++) wc.getCell(r,j).fill=fill(DEEP); wc.getRow(r).height=22; r++; }
+    const sec=secOf(o.it.code); if(sec!==lastSec){ lastSec=sec; const t=o.c.secTitles&&o.c.secTitles[sec]; wc.mergeCells(r,2,r,12); const cl=wc.getCell(r,2); cl.value=sec+'  '+(t?t.en+(t.ko?'  ('+t.ko+')':''):''); cl.font=F({bold:true,color:{argb:DEEP}}); for(let j=1;j<=12;j++) wc.getCell(r,j).fill=fill(PALE); r++; }
+    const it=o.it, a=o.a, v=[o.c.n,it.code,CRT_LABEL[CRT[it.code]]||'',it.title+(it.tko?'\n'+it.tko:''),it.q,o.res,a.ric||'',o.total?(o.done+'/'+o.total):'',o.recs,o.proc,o.fl,a.remarks||''];
+    v.forEach((x,j)=>{ const cl=wc.getCell(r,1+j); cl.value=x; cl.border=bd; cl.font=F({size:9.5}); cl.alignment={vertical:'top',wrapText:true,horizontal:[0,1,2,5,6,7,10].includes(j)?'center':'left'}; });
+    wc.getCell(r,2).font=F({size:9.5,bold:true,color:{argb:DEEP}}); if(v[2]==='Core') wc.getCell(r,3).font=F({size:9,bold:true,color:{argb:'FFC0392B'}});
+    wc.getCell(r,6).font=F({bold:true}); if(o.fl) wc.getCell(r,11).font=F({size:9.5,bold:true,color:{argb:MAG}});
+    r++;
+  });
+  const last=r-1;
+  wc.autoFilter='A1:L'+last;
+  const cf=(val,bg,fg)=>({type:'cellIs',operator:'equal',formulae:['"'+val+'"'],style:{fill:{type:'pattern',pattern:'solid',bgColor:{argb:bg}},font:{bold:true,color:{argb:fg}}}});
+  wc.addConditionalFormatting({ref:'F2:F'+last,rules:[cf('Yes','FFDDF0E7',GRN),cf('No','FFF7E3EF',MAG),cf('N/A','FFE6EAED',MUT)]});
+  /* No items */
+  const wn=wb.addWorksheet('No items',{views:[{state:'frozen',ySplit:3,showGridLines:false}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  wn.columns=[9,34,46,40,14,14,12].map(w=>({width:w}));
+  wn.getCell('A1').value='Non-conformities for follow-up (부적합 항목 · 후속 조치)'; wn.getCell('A1').font=F({size:13,bold:true,color:{argb:MAG}});
+  ['Code','Question title','Remarks from vessel (선박 비고)','Corrective action (시정 조치)','Responsible (담당)','Target date (목표일)','Status (상태)'].forEach((h,j)=>{ const cl=wn.getCell(3,1+j); cl.value=h; cl.font=F({bold:true,color:{argb:'FFFFFFFF'}}); cl.fill=fill(MAG); cl.border=bd; cl.alignment={horizontal:'center',vertical:'middle',wrapText:true}; });
+  let rr=4; rows.filter(o=>o.a.r==='no').forEach(o=>{ [o.it.code,o.it.title,o.a.remarks||'','','','','Open'].forEach((x,j)=>{ const cl=wn.getCell(rr,1+j); cl.value=x; cl.border=bd; cl.font=F(); cl.alignment={vertical:'top',wrapText:true,horizontal:[0,4,5,6].includes(j)?'center':'left'}; if(j>=3&&j<=5) cl.fill=fill('FFFFF8E1'); }); rr++; });
+  if(rr===4){ wn.getCell(4,1).value='No "No" answers in this checklist. (부적합 항목 없음)'; wn.getCell(4,1).font=F({color:{argb:MUT}}); rr=5; }
+  wn.getCell(rr+1,1).value='노란 칸은 사무실에서 시정 조치·담당·목표일을 기입하는 칸입니다.'; wn.getCell(rr+1,1).font=F({size:9,color:{argb:MUT}});
+  /* Chapter remarks */
+  const wr=wb.addWorksheet('Chapter remarks',{views:[{showGridLines:false}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  wr.columns=[6,40,90].map(w=>({width:w}));
+  wr.getCell('A1').value='Chapter remarks (장별 종합 비고)'; wr.getCell('A1').font=F({size:13,bold:true,color:{argb:NAVY}});
+  ['Ch','Chapter','Remark (비고)'].forEach((h,j)=>{ const cl=wr.getCell(3,1+j); cl.value=h; cl.font=F({bold:true,color:{argb:'FFFFFFFF'}}); cl.fill=fill(NAVY); cl.border=bd; cl.alignment={horizontal:'center'}; });
+  CH.forEach((c,k)=>{ const rw=4+k; [c.n,c.en+' ('+c.ko+')',(st.ch[c.n].remark||'')].forEach((x,j)=>{ const cl=wr.getCell(rw,1+j); cl.value=x; cl.border=bd; cl.font=F(); cl.alignment={vertical:'top',wrapText:true,horizontal:j===0?'center':'left'}; }); wr.getRow(rw).height=Math.max(30,Math.min(200,15*Math.ceil(((st.ch[c.n].remark||'').length||1)/110)+15)); });
+  /* machine-readable data (hidden) */
+  const wd=wb.addWorksheet('_data'); wd.state='veryHidden';
+  wd.addRow(['app','sire2-selfcheck-export','v1']);
+  wd.addRow(['meta',JSON.stringify({vessel,imo:session.imo,dateFrom:from,dateTo:to,by:meta.by||'',exported:now.toISOString()})]);
+  wd.addRow(['code','result','pic','ev_done','ev_total','ev_json','remark','chapter_remark']);
+  rows.forEach(o=>wd.addRow([o.it.code,o.res,o.a.ric||'',o.done,o.total,JSON.stringify(o.a.ev||{}).slice(0,32000),o.a.remarks||'','']));
+  CH.forEach(c=>{ if(st.ch[c.n].remark) wd.addRow(['CH'+c.n,'','','','','','',st.ch[c.n].remark]); });
+  const buf=await wb.xlsx.writeBuffer();
+  const ymd=String(now.getFullYear()).slice(2)+pad(now.getMonth()+1)+pad(now.getDate());
+  const name='SIRE2_'+fsafe(vessel)+'_'+ymd+'.xlsx';
+  const ok=await saveFile(name,buf,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  return ok?name:'';
+}
+
 $('#saveFileBtn').addEventListener('click',async()=>{
   if(viewing||!session||session.role!=='vessel') return;
   const p=packOf(state); p.kind=state.meta.submittedAt?'submission':'draft';
@@ -1537,6 +1691,9 @@ window.addEventListener('hashchange',()=>{ const mm=location.hash.match(/^#ch(\d
     if(session&&session.role==='admin') f+='<button type="button" class="toc-link'+(view==='subs'?' on':'')+'" data-go="subs"><b>⇪</b><span>Vessel status<span class="kl"> (선박 현황)</span></span></button>';
     if(typeof FIND!=='undefined'&&FIND.length) f+='<button type="button" class="toc-link'+(view==='fleet'?' on':'')+'" data-go="fleet"><b>'+FIND.length+'</b><span>Fleet findings<span class="kl"> (선대 지적사항)</span></span></button>';
     $$('tocFt').innerHTML=f;
+    const vsl=session&&session.role==='vessel'&&!viewing;
+    $$('tocFiles').innerHTML=vsl?'<span class="ttl">Files · 파일</span><button type="button" class="ex" data-file="export">⤓ Export Excel<span class="kl">엑셀 추출 (회사 보고용)</span></button><button type="button" data-file="save">Save<span class="kl">백업 저장</span></button><button type="button" data-file="load">Load<span class="kl">불러오기</span></button>':'';
+    $$('tocFiles').style.display=vsl?'':'none';
   }
   function open(){
     if(!session) return; build();
@@ -1570,6 +1727,8 @@ window.addEventListener('hashchange',()=>{ const mm=location.hash.match(/^#ch(\d
   $$('tocDim').addEventListener('click',()=>close());
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&body.classList.contains('toc-open')) close(); });
   nav.addEventListener('click',e=>{
+    const fb=e.target.closest('[data-file]');
+    if(fb){ const k=fb.dataset.file; const target={export:'submitBtn',save:'saveFileBtn',load:'loadFileBtn'}[k]; const el=document.getElementById(target); if(el) el.click(); close(); return; }
     const ch=e.target.closest('.toc-ch'), sec=e.target.closest('.toc-sec'), lk=e.target.closest('.toc-link');
     if(ch){ const n=+ch.dataset.ch; close(()=>go(n)); }
     else if(sec){ const id=sec.dataset.sec; close(()=>toSec(id)); }

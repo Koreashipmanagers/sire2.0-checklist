@@ -1,9 +1,10 @@
 /* SIRE 2.0 Self-checklist – service worker
    앱을 수정해 다시 올릴 때마다 VERSION 숫자를 올려주세요. */
-const VERSION = 'sire2-v3';
+const VERSION = 'sire2-v4';
 const SHELL = [
   './',
   './index.html',
+  './exceljs.min.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
