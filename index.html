@@ -989,7 +989,7 @@ function render(){
       '<span class="chr-count" id="chRemarkCount">0자</span>'+
     '</header>'+
     '<p class="chr-hint">Notes, open items and follow-up actions for this whole chapter.<span class="chr-hint-ko ko-h2">이 장 전체에 대한 특이사항, 미결 항목, 후속 조치를 기록하세요.</span></p>'+
-    '<textarea id="chRemark" rows="8" data-ph="Write your chapter remark here|이 장의 비고를 입력하세요" aria-label="Chapter '+c.n+' remark"></textarea>'+
+    '<textarea id="chRemark" data-ch="'+c.n+'" rows="8" data-ph="Write your chapter remark here|이 장의 비고를 입력하세요" aria-label="Chapter '+c.n+' remark"></textarea>'+
   '</section>';
   if(c.n===CH[CH.length-1].n && session && session.role==='vessel' && !viewing){
     html+='<section class="done-card"><div class="dc-txt"><h3>Finished the checklist?<span class="kl"> (점검을 마치셨나요?)</span></h3><p>Export the Excel report and email it to the office.<span class="kl kb">엑셀 보고서를 추출해서 회사로 이메일 보내주세요.</span></p></div><button type="button" class="btn primary" data-export="1">Export Excel<span class="kl"> (엑셀 추출)</span></button></section>';
@@ -1104,9 +1104,10 @@ list.addEventListener('change',onEdit); list.addEventListener('input',onEdit);
 function chrCount(){ const t=$('#chRemark'), n=$('#chRemarkCount'); if(!t||!n) return; const len=t.value.trim().length; n.textContent=len?len.toLocaleString()+'자':'비어 있음'; n.classList.toggle('has',len>0); $('#chRemarkBox').classList.toggle('filled',len>0); }
 function onEdit(e){
   if(viewing) return;
-  if(e.target.id==='chRemark'){ state.ch[cur].remark=e.target.value; chrCount(); save(cur); return; }
+  if(e.target.id==='chRemark'){ const n=+e.target.dataset.ch||cur; if(!state.ch[n]) return; state.ch[n].remark=e.target.value; if(n===cur) chrCount(); save(n); return; }
   const card=e.target.closest('.card'); if(!card)return;
-  const a=state.ch[cur].ans[card.dataset.code], t=e.target;
+  const chn=parseInt(card.dataset.code,10); if(chn!==cur&&state.ch[chn]&&!document.body.contains(card)){ const a0=state.ch[chn].ans[card.dataset.code], t0=e.target; if(a0&&t0.dataset.f){ a0[t0.dataset.f]=t0.value; save(chn); } else if(a0&&t0.dataset.evn!==undefined){ const k=t0.dataset.evn; a0.ev[k]=Object.assign(a0.ev[k]||{},{n:t0.value}); save(chn); } return; }
+  const a=state.ch[cur].ans[card.dataset.code], t=e.target; if(!a) return;
   if(t.type==='radio') a.r=t.value;
   else if(t.dataset.f) a[t.dataset.f]=t.value;
   else if(t.dataset.ev!==undefined){const k=t.dataset.ev; a.ev[k]=Object.assign(a.ev[k]||{},{c:t.checked,nac:false}); t.closest('.ev-row').classList.toggle('checked',t.checked);}
@@ -1679,108 +1680,177 @@ async function preparePics(rows,L){
   } }
   return out;
 }
+const KSM_LOGO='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';
 async function buildBook(P){
   const X=window.ExcelJS, wb=new X.Workbook(), st=state, meta=st.meta||{}, rows=P.rows, now=P.now, pics=P.pics||[];
-  wb.creator='SIRE 2.0 Self-checklist'; wb.created=now; wb.calcProperties.fullCalcOnLoad=true;
-  const NAVY='FF10233F', DEEP='FF24476B', PALE='FFD5E5EB', MAG='FFB0177A', GRN='FF1E7656', MUT='FF56677A', LINE='FFC6D2D6', LINK='FF2B6CB0';
-  const F=(o)=>Object.assign({name:'Arial',size:10},o||{});
+  wb.creator='Korea Ship Managers Co., Ltd.'; wb.created=now; wb.calcProperties.fullCalcOnLoad=true;
+  /* company form (KSF) */
+  const FORM_NO='KSF-PR16-05', REV_NO='0', REV_DATE='2026.12.30';
+  const BLK='FF000000', GR='FFF2F2F2', GR2='FFD9D9D9', BLUE='FFDDEBF7', BLUEH='FFBDD7EE', RED='FFFF0000', NOTE='FF0070C0', MUT='FF595959', LINK='FF0563C1', GRID='FF808080';
+  const F=(o)=>Object.assign({name:'맑은 고딕',size:10,color:{argb:BLK}},o||{});
+  const vis=t=>{ let w=0; for(const ch of String(t)) w+=(ch.charCodeAt(0)>0x2e80?1.85:1); return w; };
+  const nLines=(t,width)=>{ if(t===null||t===undefined||t==='') return 1; return String(t).split('\n').reduce((n,seg)=>n+Math.max(1,Math.ceil(vis(seg)*1.08/Math.max(4,width-1.5))),0); };
+  const fitH=(vals,widths,lh,min,max)=>{ let m=1; vals.forEach((v,j)=>{ if(typeof v==='string') m=Math.max(m,nLines(v,widths[j])); }); return Math.min(max||409,Math.max(min||18,m*lh+8)); };
   const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
-  const bd={top:{style:'thin',color:{argb:LINE}},left:{style:'thin',color:{argb:LINE}},bottom:{style:'thin',color:{argb:LINE}},right:{style:'thin',color:{argb:LINE}}};
+  const th=c=>({style:'thin',color:{argb:c||BLK}}), MD={style:'medium',color:{argb:BLK}};
+  const bd={top:th(),left:th(),bottom:th(),right:th()}, gb={top:th(GRID),left:th(GRID),bottom:th(GRID),right:th(GRID)};
   const vessel=meta.vessel||session.vessel||'', from=toYMD(meta.dateFrom||(meta.date||'').split(' ~ ')[0]||''), to=toYMD(meta.dateTo||'');
   const pad=n=>String(n).padStart(2,'0'), stamp=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+' '+pad(now.getHours())+':'+pad(now.getMinutes());
+  const period=from?(from+(to?' ~ '+to:'')):'';
   const partTxt=P.parts>1?(' – Part '+P.part+' of '+P.parts):'';
-  /* Summary */
-  const ws=wb.addWorksheet('Summary',{views:[{showGridLines:false}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
-  ws.columns=[{width:2},{width:6},{width:38},{width:22},{width:11},{width:8},{width:8},{width:8},{width:8},{width:12}];
-  ws.getCell('B2').value='SIRE 2.0 Self-checklist Report'+partTxt; ws.getCell('B2').font=F({size:18,bold:true,color:{argb:NAVY}});
-  ws.getCell('B3').value='SIRE 2.0 자체점검 결과 보고서'+(P.parts>1?(' (파일 '+P.part+'/'+P.parts+')'):''); ws.getCell('B3').font=F({size:11,color:{argb:MUT}});
+  const logoId=wb.addImage({base64:KSM_LOGO,extension:'png'});
+  const sheet=(name,landscape,extra)=>{ const w=wb.addWorksheet(name,Object.assign({views:[{showGridLines:false}],pageSetup:{orientation:landscape?'landscape':'portrait',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,margins:{left:0.2,right:0.2,top:0.59,bottom:0.59,header:0.3,footer:0.3}}},extra||{}));
+    w.headerFooter.oddFooter='&L&"맑은 고딕"&9         '+FORM_NO+' (&P/&N)&R&"맑은 고딕"&9Korea Ship Managers Co., Ltd.'; return w; };
+  /* header block: logo | KO/EN title | Revision */
+  const formHead=(w,widths,ko,en,big)=>{ const n=widths.length; let s=0,le=0; for(;le<n-3;le++){ s+=widths[le]; if(s>=24) break; }
+    w.getRow(1).height=30.75; w.getRow(2).height=30.75; w.getRow(3).height=9.95;
+    w.mergeCells(1,1,2,le+1); w.mergeCells(1,le+2,2,n-2);
+    const t=w.getCell(1,le+2); t.value={richText:[{text:ko+'\n',font:F({size:big?18:16,bold:true})},{text:en,font:F({size:big?14:12,bold:true,underline:true})}]};
+    t.alignment={horizontal:'center',vertical:'middle',wrapText:true};
+    [[1,'Revision Number',REV_NO],[2,'Revision Date',REV_DATE]].forEach(q=>{ const a=w.getCell(q[0],n-1), b=w.getCell(q[0],n); a.value=q[1]; b.value=q[2]; [a,b].forEach(c=>{ c.font=F({size:widths[n-2]<16?9:10}); c.alignment={horizontal:'center',vertical:'middle',wrapText:true}; }); });
+    for(let r=1;r<=2;r++) for(let c=1;c<=n;c++) w.getCell(r,c).border=bd;
+    const areaPx=widths.slice(0,le+1).reduce((a,b)=>a+b,0)*7, lw=Math.min(210,areaPx-14), lh=Math.round(lw*44/254);
+    w.addImage(logoId,{tl:{col:(Math.max(4,(areaPx-lw)/2))/(widths[0]*7),row:Math.max(0.05,(82-lh)/2/41)},ext:{width:lw,height:lh},editAs:'oneCell'}); };
+  /* label / value cells */
+  const cellBox=(w,r,c1,c2,val,label,o)=>{ if(c2>c1) w.mergeCells(r,c1,r,c2); const c=w.getCell(r,c1); c.value=val; c.font=F(Object.assign({size:label?10:10.5,bold:true},o||{})); c.alignment={horizontal:'center',vertical:'middle',wrapText:true}; for(let j=c1;j<=c2;j++){ const x=w.getCell(r,j); x.border=bd; if(label) x.fill=fill(GR); } };
+  const outline=(w,r1,c1,r2,c2)=>{ for(let r=r1;r<=r2;r++) for(let c=c1;c<=c2;c++){ const x=w.getCell(r,c), b=Object.assign({},x.border||{}); if(r===r1) b.top=MD; if(r===r2) b.bottom=MD; if(c===c1) b.left=MD; if(c===c2) b.right=MD; x.border=b; } };
+  const hdrCell=(c,txt,o)=>{ c.value=txt; c.font=F(Object.assign({size:9.5,bold:true},o||{})); c.fill=fill(GR); c.border=bd; c.alignment={horizontal:'center',vertical:'middle',wrapText:true}; };
   const nAtt=rows.reduce((n,o)=>n+o.atts.length,0);
-  [['Vessel (선박명)',vessel],['IMO',String(session.imo||'')],['Inspection period (점검 기간)',from?(from+(to?' ~ '+to:'')):''],['Exported (추출 일시)',stamp],['Attachments (첨부)',nAtt?(nAtt+' files'+(P.parts>1?' – photos in this file: '+pics.length+' (사진은 '+P.parts+'개 파일에 나뉘어 있음)':'')):'None']].forEach((p,k)=>{ const r=5+k; ws.getCell(r,2).value=p[0]; ws.getCell(r,2).font=F({color:{argb:MUT}}); ws.getCell(r,4).value=p[1]; ws.getCell(r,4).font=F({size:11,bold:true,color:{argb:NAVY}}); });
-  const R0=12; ws.getCell('B'+(R0-1)).value='Results by chapter (장별 결과)'; ws.getCell('B'+(R0-1)).font=F({size:12,bold:true,color:{argb:NAVY}});
-  ['Ch','Chapter','장','Questions','Yes','No','N/A','Open','Progress'].forEach((h,j)=>{ const cl=ws.getCell(R0,2+j); cl.value=h; cl.font=F({bold:true,color:{argb:'FFFFFFFF'}}); cl.fill=fill(NAVY); cl.alignment={horizontal:'center',vertical:'middle'}; cl.border=bd; });
+
+  /* ---------- Summary ---------- */
+  const ws=sheet('Summary',false);
+  const SW=[6,30,20,10,8,8,8,15,13]; ws.columns=SW.map(w=>({width:w}));
+  formHead(ws,SW,'SIRE 2.0 자체점검 결과 보고서','SIRE 2.0 Self-checklist Report'+partTxt,false);
+  const R0=13, rt=R0+1+CH.length;
+  cellBox(ws,4,1,2,'선명 / Name of Vessel',true); cellBox(ws,4,3,5,vessel); cellBox(ws,4,6,7,'IMO No.',true); cellBox(ws,4,8,9,String(session.imo||''));
+  cellBox(ws,5,1,2,'점검 기간 / Inspection Period',true); cellBox(ws,5,3,5,period); cellBox(ws,5,6,7,'작성 날짜 / Date',true); cellBox(ws,5,8,9,stamp);
+  cellBox(ws,6,1,2,'첨부 / Attachments',true); cellBox(ws,6,3,5,nAtt?(nAtt+' files'+(P.parts>1?' (this file: '+pics.length+')':'')):'None');
+  cellBox(ws,6,6,7,'진행률 / Progress',true); cellBox(ws,6,8,9,{formula:'I'+rt,result:0}); ws.getCell(6,8).numFmt='0%';
+  [4,5,6].forEach(r=>ws.getRow(r).height=27); outline(ws,4,1,6,9);
+  ws.getRow(7).height=12;
+  const secHead=(w,r,c2,txt)=>{ w.mergeCells(r,1,r,c2); const c=w.getCell(r,1); c.value=txt; c.font=F({size:11,bold:true}); c.alignment={vertical:'middle'}; w.getRow(r).height=22; };
+  secHead(ws,8,9,'1. 전체 현황 / Overview');
   const T={t:0,y:0,n:0,na:0};
-  CH.forEach((c,k)=>{ const r=R0+1+k, s2=chStats(c); T.t+=s2.total; T.y+=s2.y; T.n+=s2.n; T.na+=s2.na;
-    const v=[c.n,c.en,c.ko,{formula:'COUNTIF(Checklist!$A:$A,B'+r+')',result:s2.total},{formula:'COUNTIFS(Checklist!$A:$A,$B'+r+',Checklist!$F:$F,"Yes")',result:s2.y},{formula:'COUNTIFS(Checklist!$A:$A,$B'+r+',Checklist!$F:$F,"No")',result:s2.n},{formula:'COUNTIFS(Checklist!$A:$A,$B'+r+',Checklist!$F:$F,"N/A")',result:s2.na},{formula:'E'+r+'-F'+r+'-G'+r+'-H'+r,result:s2.total-s2.done},{formula:'IF(E'+r+'=0,0,(F'+r+'+G'+r+'+H'+r+')/E'+r+')',result:s2.total?s2.done/s2.total:0}];
-    v.forEach((x,j)=>{ const cl=ws.getCell(r,2+j); cl.value=x; cl.border=bd; cl.font=F(j===5?{bold:true,color:{argb:MAG}}:{}); cl.alignment={horizontal:(j===1||j===2)?'left':'center',vertical:'middle'}; if(k%2) cl.fill=fill('FFF4F7F6'); });
-    ws.getCell(r,10).numFmt='0%'; });
-  const rt=R0+1+CH.length;
-  const tvals=['Total','','합計'.replace('計','계')].concat(['E','F','G','H','I'].map((L,j)=>({formula:'SUM('+L+(R0+1)+':'+L+(rt-1)+')',result:[T.t,T.y,T.n,T.na,T.t-T.y-T.n-T.na][j]})),[{formula:'IF(E'+rt+'=0,0,(F'+rt+'+G'+rt+'+H'+rt+')/E'+rt+')',result:T.t?(T.y+T.n+T.na)/T.t:0}]);
-  tvals.forEach((x,j)=>{ const cl=ws.getCell(rt,2+j); cl.value=x; cl.font=F({bold:true,color:{argb:NAVY}}); cl.fill=fill(PALE); cl.border=bd; cl.alignment={horizontal:(j===1||j===2)?'left':'center'}; });
-  ws.getCell(rt,10).numFmt='0%';
-  ws.getCell(rt+2,2).value='Legend (범례): Yes = 적합 · No = 부적합(조치 필요, "No items" 시트 참조) · N/A = 해당 없음 · Open = 미응답 · 📎 = 첨부 사진·PDF ("Photos" 시트)'; ws.getCell(rt+2,2).font=F({size:9,color:{argb:MUT}});
+  CH.forEach(c=>{ const s2=chStats(c); T.t+=s2.total; T.y+=s2.y; T.n+=s2.n; T.na+=s2.na; });
+  const tiles=[[1,2,'문항 수\nQuestions','D',T.t],[3,3,'적합\nYes','E',T.y],[4,5,'부적합\nNo','F',T.n],[6,7,'해당 없음\nN/A','G',T.na],[8,9,'미응답\nOpen','H',T.t-T.y-T.n-T.na]];
+  tiles.forEach(t=>{ cellBox(ws,9,t[0],t[1],t[2],true,{size:9.5}); cellBox(ws,10,t[0],t[1],{formula:t[3]+rt,result:t[4]},false,{size:18,color:{argb:t[3]==='F'?RED:BLK}}); ws.getCell(10,t[0]).numFmt='0'; });
+  ws.getRow(9).height=30; ws.getRow(10).height=36; outline(ws,9,1,10,9);
+  ws.getRow(11).height=12;
+  secHead(ws,12,9,'2. 장별 결과 / Results by Chapter');
+  ['장\nCh','Chapter','장 명칭','문항 수\nQuestions','적합\nYes','부적합\nNo','해당 없음\nN/A','미응답\nOpen','진행률\nProgress'].forEach((h,j)=>hdrCell(ws.getCell(R0,1+j),h));
+  ws.getRow(R0).height=32;
+  const ZERO='0;-0;"–"';
+  CH.forEach((c,k)=>{ const r=R0+1+k, s2=chStats(c);
+    const v=[c.n,c.en,c.ko,{formula:'COUNTIF(Checklist!$A:$A,A'+r+')',result:s2.total},{formula:'COUNTIFS(Checklist!$A:$A,$A'+r+',Checklist!$F:$F,"Yes")',result:s2.y},{formula:'COUNTIFS(Checklist!$A:$A,$A'+r+',Checklist!$F:$F,"No")',result:s2.n},{formula:'COUNTIFS(Checklist!$A:$A,$A'+r+',Checklist!$F:$F,"N/A")',result:s2.na},{formula:'D'+r+'-E'+r+'-F'+r+'-G'+r,result:s2.total-s2.done},{formula:'IF(D'+r+'=0,0,(E'+r+'+F'+r+'+G'+r+')/D'+r+')',result:s2.total?s2.done/s2.total:0}];
+    v.forEach((x,j)=>{ const cl=ws.getCell(r,1+j); cl.value=x; cl.border=bd; cl.font=F({size:10,bold:j===0||j===8}); cl.alignment={horizontal:(j===1||j===2)?'left':'center',vertical:'middle',indent:(j===1||j===2)?1:0}; if(j>=3&&j<=7) cl.numFmt=ZERO; });
+    ws.getCell(r,9).numFmt='0%'; ws.getRow(r).height=24; });
+  const tvals=['','계 / Total',''].concat(['D','E','F','G','H'].map((L,j)=>({formula:'SUM('+L+(R0+1)+':'+L+(rt-1)+')',result:[T.t,T.y,T.n,T.na,T.t-T.y-T.n-T.na][j]})),[{formula:'IF(D'+rt+'=0,0,(E'+rt+'+F'+rt+'+G'+rt+')/D'+rt+')',result:T.t?(T.y+T.n+T.na)/T.t:0}]);
+  ws.mergeCells(rt,1,rt,3);
+  tvals.forEach((x,j)=>{ const cl=ws.getCell(rt,1+j); if(j===0||j>=3) cl.value=x; cl.font=F({bold:true}); cl.fill=fill(GR); cl.border=bd; cl.alignment={horizontal:'center',vertical:'middle'}; if(j>=3&&j<=7) cl.numFmt=ZERO; });
+  ws.getCell(rt,1).value='계 / Total';
+  ws.getCell(rt,9).numFmt='0%'; ws.getRow(rt).height=26;
+  outline(ws,R0,1,rt,9); ws.getCell(rt,1).border=Object.assign({},ws.getCell(rt,1).border,{top:MD}); for(let j=1;j<=9;j++){ const x=ws.getCell(rt,j); x.border=Object.assign({},x.border,{top:MD}); }
+  ws.getCell(6,8).value={formula:'I'+rt,result:T.t?(T.y+T.n+T.na)/T.t:0};
+  ws.addConditionalFormatting({ref:'I'+(R0+1)+':I'+(rt-1),rules:[{type:'dataBar',minLength:0,maxLength:100,gradient:false,border:false,cfvo:[{type:'num',value:0},{type:'num',value:1}],color:{argb:'FF9DC3E6'}}]});
+  ws.addConditionalFormatting({ref:'F'+(R0+1)+':F'+rt,rules:[{type:'cellIs',operator:'greaterThan',formulae:['0'],style:{font:{bold:true,color:{argb:RED}}}}]});
+  const notes=[['1) Yes = 적합 / No = 부적합 (시정조치는 "No items" 시트에 기재) / N/A = 해당 없음 / Open = 미응답','    Yes = Satisfactory / No = Non-conformity (see "No items" sheet) / N/A = Not applicable / Open = Not answered'],
+    ['2) 첨부한 증빙 사진·PDF는 "Photos" 시트에서 문항별로 확인','    Attached photos and PDF files are shown in the "Photos" sheet for each question.'],
+    ['3) 장별 종합 비고는 "Chapter remarks" 시트에서 확인','    Chapter remarks are shown in the "Chapter remarks" sheet.']];
+  let nr=rt+2; notes.forEach(q=>{ [0,1].forEach(i=>{ ws.mergeCells(nr,1,nr,9); const c=ws.getCell(nr,1); c.value=q[i]; c.font=F({size:9.5,bold:true,color:{argb:i?NOTE:BLK}}); c.alignment={vertical:'middle',wrapText:true}; ws.getRow(nr).height=17; nr++; }); });
+
   /* Photos layout pre-pass (so links know their target rows) */
-  const IMG_W=540, anchor={}, layout=[]; let pr=3;
+  const IMG_W=540, anchor={}, layout=[]; let pr=6;
   const byRow={}; pics.forEach(p=>{ (byRow[p.ri]=byRow[p.ri]||[]).push(p); });
   Object.keys(byRow).map(Number).sort((a,b)=>a-b).forEach(ri=>{ anchor[ri]=pr; const ps=byRow[ri]; const item={ri,head:pr,blocks:[]}; pr++;
     ps.forEach(p=>{ const h=Math.round(IMG_W*p.h/p.w), hh=Math.min(h,760), ww=Math.round(hh*p.w/p.h); const nrows=Math.ceil(hh/20)+1; item.blocks.push({p,cap:pr,img:pr+1,nrows,w:ww,h:hh}); pr+=1+nrows+1; });
     item.back=pr; pr+=2; layout.push(item); });
-  /* Checklist */
-  const wc=wb.addWorksheet('Checklist',{views:[{state:'frozen',xSplit:2,ySplit:1,showGridLines:false}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'1:1'}});
-  const H=['Ch','Code','Type','Question title (질문 제목)','Question (질문)','Result','PIC','Evidence','Evidence records (증빙 기록)','Company procedure (회사 절차)','Fleet findings (선대 지적)','Remarks (비고)','Attachments (첨부)','Preview (미리보기)',''];
-  wc.columns=[5,8,10,30,58,9,9,9,40,16,12,40,13,16,16].map(w=>({width:w}));
-  wc.mergeCells(1,14,1,15);
-  H.forEach((h,j)=>{ if(j===14) return; const cl=wc.getCell(1,1+j); cl.value=h; cl.font=F({bold:true,color:{argb:'FFFFFFFF'}}); cl.fill=fill(NAVY); cl.alignment={horizontal:'center',vertical:'middle',wrapText:true}; cl.border=bd; });
-  wc.getRow(1).height=30;
+
+  /* ---------- Checklist ---------- */
+  const HR=6;
+  const wc=sheet('Checklist',true,{views:[{state:'frozen',xSplit:2,ySplit:HR,showGridLines:false,zoomScale:90}]});
+  wc.pageSetup.printTitlesRow=HR+':'+HR;
+  const H=['장\nCh','문항\nCode','구분\nType','질문 제목\nQuestion title','질문\nQuestion','결과\nResult','담당\nPIC','증빙\nEvidence','증빙 기록\nEvidence records','회사 절차\nCompany procedure','선대 지적\nFleet findings','비고\nRemarks','첨부\nAttachments','미리보기\nPreview',''];
+  const CW=[5,8,9,28,60,9,8,9,42,16,12,40,12,16,16]; wc.columns=CW.map(w=>({width:w}));
+  formHead(wc,CW,'SIRE 2.0 자체점검표','SIRE 2.0 Self-checklist',true);
+  cellBox(wc,4,1,4,'선명 / Name of Vessel',true); cellBox(wc,4,5,5,vessel); cellBox(wc,4,6,8,'점검 기간 / Period',true); cellBox(wc,4,9,9,period);
+  cellBox(wc,4,10,11,'작성 날짜 / Date',true); cellBox(wc,4,12,12,stamp); cellBox(wc,4,13,14,'IMO No.',true); cellBox(wc,4,15,15,String(session.imo||''));
+  wc.getRow(4).height=27; outline(wc,4,1,4,15); wc.getRow(5).height=9.95;
+  wc.mergeCells(HR,14,HR,15);
+  H.forEach((h,j)=>{ const cl=wc.getCell(HR,1+j); hdrCell(cl,j<14?h:''); });
+  wc.getRow(HR).height=42; outline(wc,HR,1,HR,15);
   const imgIds=new Map(); const imgId=p=>{ if(!imgIds.has(p)) imgIds.set(p,wb.addImage({buffer:p.buf,extension:'jpeg'})); return imgIds.get(p); };
-  let r=2, lastSec='', lastCh=null; const rowOf={};
+  let r=HR+1, lastSec='', lastCh=null; const rowOf={};
   rows.forEach((o,ri)=>{
-    if(o.c!==lastCh){ lastCh=o.c; lastSec=''; wc.mergeCells(r,2,r,15); const cl=wc.getCell(r,2); cl.value='Chapter '+o.c.n+'. '+o.c.en+'  ('+o.c.ko+')'; cl.font=F({size:11,bold:true,color:{argb:'FFFFFFFF'}}); cl.alignment={vertical:'middle'}; for(let j=1;j<=15;j++) wc.getCell(r,j).fill=fill(DEEP); wc.getRow(r).height=22; r++; }
-    const sec=secOf(o.it.code); if(sec!==lastSec){ lastSec=sec; const t=o.c.secTitles&&o.c.secTitles[sec]; wc.mergeCells(r,2,r,15); const cl=wc.getCell(r,2); cl.value=sec+'  '+(t?t.en+(t.ko?'  ('+t.ko+')':''):''); cl.font=F({bold:true,color:{argb:DEEP}}); for(let j=1;j<=15;j++) wc.getCell(r,j).fill=fill(PALE); r++; }
+    if(o.c!==lastCh){ lastCh=o.c; lastSec=''; wc.mergeCells(r,2,r,15); const cl=wc.getCell(r,2); cl.value='CHAPTER '+o.c.n+'.  '+o.c.en+'  ('+o.c.ko+')'; cl.font=F({size:11,bold:true}); cl.alignment={vertical:'middle',indent:1}; for(let j=1;j<=15;j++){ const x=wc.getCell(r,j); x.fill=fill(GR2); x.border={top:MD,bottom:th(),left:j===1?th():undefined,right:j===15?th():undefined}; } wc.getRow(r).height=26; r++; }
+    const sec=secOf(o.it.code); if(sec!==lastSec){ lastSec=sec; const t=o.c.secTitles&&o.c.secTitles[sec]; wc.mergeCells(r,2,r,15); const cl=wc.getCell(r,2); cl.value=sec+'  '+(t?t.en+(t.ko?'  ('+t.ko+')':''):''); cl.font=F({size:10,bold:true}); cl.alignment={vertical:'middle',indent:1}; for(let j=1;j<=15;j++){ const x=wc.getCell(r,j); x.fill=fill(GR); x.border=gb; } wc.getRow(r).height=20; r++; }
     rowOf[ri]=r;
     const it=o.it, a=o.a, v=[o.c.n,it.code,CRT_LABEL[CRT[it.code]]||'',it.title+(it.tko?'\n'+it.tko:''),it.q,o.res,a.ric||'',o.total?(o.done+'/'+o.total):'',o.recs,o.proc,o.fl,a.remarks||'','','',''];
-    v.forEach((x,j)=>{ const cl=wc.getCell(r,1+j); cl.value=x; cl.border=bd; cl.font=F({size:9.5}); cl.alignment={vertical:'top',wrapText:true,horizontal:[0,1,2,5,6,7,10,12].includes(j)?'center':'left'}; });
-    wc.getCell(r,2).font=F({size:9.5,bold:true,color:{argb:DEEP}}); if(v[2]==='Core') wc.getCell(r,3).font=F({size:9,bold:true,color:{argb:'FFC0392B'}});
-    wc.getCell(r,6).font=F({bold:true}); if(o.fl) wc.getCell(r,11).font=F({size:9.5,bold:true,color:{argb:MAG}});
+    v.forEach((x,j)=>{ const cl=wc.getCell(r,1+j); cl.value=x; cl.border=gb; cl.font=F({size:9}); cl.alignment={vertical:'top',wrapText:true,horizontal:[0,1,2,5,6,7,10,12].includes(j)?'center':'left'}; });
+    wc.getCell(r,2).font=F({size:9.5,bold:true}); wc.getCell(r,3).font=F({size:8.5,bold:v[2]==='Core',color:{argb:v[2]==='Core'?RED:MUT}});
+    wc.getCell(r,4).font=F({size:9,bold:true}); wc.getCell(r,7).font=F({size:9,bold:true});
+    wc.getCell(r,6).font=F({size:9.5,bold:true}); wc.getCell(r,6).alignment={horizontal:'center',vertical:'middle'}; if(o.fl) wc.getCell(r,11).font=F({size:9,bold:true,color:{argb:RED}});
+    wc.getRow(r).height=fitH(v,CW,12.2,30);
     if(o.atts.length){
       const mine=byRow[ri]||[], ac=wc.getCell(r,13);
       if(mine.length){ ac.value={text:'📎 '+o.atts.length+'  View ▶',hyperlink:"#'Photos'!B"+anchor[ri]}; ac.font=F({size:9.5,bold:true,color:{argb:LINK},underline:true}); }
       else { ac.value='📎 '+o.atts.length+'\n(Part '+((P.partOf||{})[ri]||'?')+' file)'; ac.font=F({size:9,color:{argb:MUT}}); }
       ac.alignment={vertical:'middle',horizontal:'center',wrapText:true};
-      const lines=Math.max(Math.ceil(it.q.length/64),Math.ceil(it.title.length/30)+(it.tko?1:0),(o.recs.match(/\n/g)||[]).length+1,Math.ceil((a.remarks||'').length/42));
-      if(mine.length){ wc.getRow(r).height=Math.max(64,lines*12.5+8); mine.slice(0,2).forEach((p,i)=>{ const sc=Math.min(108/p.w,76/p.h); wc.addImage(imgId(p),{tl:{col:13+i+0.04,row:r-1+0.08},ext:{width:Math.round(p.w*sc),height:Math.round(p.h*sc)},editAs:'oneCell'}); }); }
+      if(mine.length){ wc.getRow(r).height=Math.max(66,wc.getRow(r).height); mine.slice(0,2).forEach((p,i)=>{ const sc=Math.min(108/p.w,76/p.h); wc.addImage(imgId(p),{tl:{col:13+i+0.04,row:r-1+0.08},ext:{width:Math.round(p.w*sc),height:Math.round(p.h*sc)},editAs:'oneCell'}); }); }
     }
     r++;
   });
   const last=r-1;
-  wc.autoFilter='A1:O'+last;
-  const cf=(val,bg,fg)=>({type:'cellIs',operator:'equal',formulae:['"'+val+'"'],style:{fill:{type:'pattern',pattern:'solid',bgColor:{argb:bg}},font:{bold:true,color:{argb:fg}}}});
-  wc.addConditionalFormatting({ref:'F2:F'+last,rules:[cf('Yes','FFDDF0E7',GRN),cf('No','FFF7E3EF',MAG),cf('N/A','FFE6EAED',MUT)]});
-  /* No items */
-  const wn=wb.addWorksheet('No items',{views:[{state:'frozen',ySplit:3,showGridLines:false}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
-  wn.columns=[9,34,46,40,14,14,12,12].map(w=>({width:w}));
-  wn.getCell('A1').value='Non-conformities for follow-up (부적합 항목 · 후속 조치)'; wn.getCell('A1').font=F({size:13,bold:true,color:{argb:MAG}});
-  ['Code','Question title','Remarks from vessel (선박 비고)','Corrective action (시정 조치)','Responsible (담당)','Target date (목표일)','Status (상태)','Attachments'].forEach((h,j)=>{ const cl=wn.getCell(3,1+j); cl.value=h; cl.font=F({bold:true,color:{argb:'FFFFFFFF'}}); cl.fill=fill(MAG); cl.border=bd; cl.alignment={horizontal:'center',vertical:'middle',wrapText:true}; });
-  let rr=4; rows.forEach((o,ri)=>{ if(o.a.r!=='no') return; [o.it.code,o.it.title,o.a.remarks||'','','','','Open',''].forEach((x,j)=>{ const cl=wn.getCell(rr,1+j); cl.value=x; cl.border=bd; cl.font=F(); cl.alignment={vertical:'top',wrapText:true,horizontal:[0,4,5,6,7].includes(j)?'center':'left'}; if(j>=3&&j<=5) cl.fill=fill('FFFFF8E1'); });
+  wc.autoFilter='A'+HR+':O'+last;
+  const cf=(val,font,bg)=>({type:'cellIs',operator:'equal',formulae:['"'+val+'"'],style:Object.assign({font},bg?{fill:{type:'pattern',pattern:'solid',bgColor:{argb:bg}}}:{})});
+  wc.addConditionalFormatting({ref:'F'+(HR+1)+':F'+last,rules:[cf('No',{bold:true,color:{argb:RED}},'FFFDE9E9'),cf('N/A',{bold:true,color:{argb:MUT}}),cf('Yes',{bold:true,color:{argb:BLK}})]});
+  /* ---------- No items ---------- */
+  const wn=sheet('No items',true,{views:[{state:'frozen',ySplit:HR,showGridLines:false}]});
+  wn.pageSetup.printTitlesRow=HR+':'+HR;
+  const NW=[9,34,46,40,14,14,15,12]; wn.columns=NW.map(w=>({width:w}));
+  formHead(wn,NW,'부적합 항목 및 시정조치','Non-conformities and Corrective Actions',false);
+  cellBox(wn,4,1,2,'선명 / Name of Vessel',true); cellBox(wn,4,3,3,vessel); cellBox(wn,4,4,4,'점검 기간 / Period',true); cellBox(wn,4,5,8,period);
+  wn.getRow(4).height=27; outline(wn,4,1,4,8); wn.getRow(5).height=9.95;
+  ['문항\nCode','질문 제목\nQuestion title','선박 비고\nRemarks from vessel','시정 조치\nCorrective action','담당\nResponsible','목표일\nTarget date','상태\nStatus','첨부\nAttachments'].forEach((h,j)=>{ const cl=wn.getCell(HR,1+j); hdrCell(cl,h,j>=3&&j<=5?{color:{argb:RED}}:{}); if(j>=3&&j<=5) cl.fill=fill(BLUEH); }); wn.getRow(HR).height=34;
+  let rr=HR+1; rows.forEach((o,ri)=>{ if(o.a.r!=='no') return; const nv=[o.it.code,o.it.title+(o.it.tko?'\n'+o.it.tko:''),o.a.remarks||'','','','','Open','']; nv.forEach((x,j)=>{ const cl=wn.getCell(rr,1+j); cl.value=x; cl.border=bd; cl.font=F({size:9.5,bold:j===0}); cl.alignment={vertical:'top',wrapText:true,horizontal:[0,4,5,6,7].includes(j)?'center':'left'}; if(j>=3&&j<=5) cl.fill=fill(BLUE); }); wn.getRow(rr).height=fitH(nv,NW,13,48);
     if(o.atts.length){ const cl=wn.getCell(rr,8); if(byRow[ri]){ cl.value={text:'📎 '+o.atts.length+' ▶',hyperlink:"#'Photos'!B"+anchor[ri]}; cl.font=F({bold:true,color:{argb:LINK},underline:true}); } else cl.value='📎 '+o.atts.length; }
     rr++; });
-  if(rr===4){ wn.getCell(4,1).value='No "No" answers in this checklist. (부적합 항목 없음)'; wn.getCell(4,1).font=F({color:{argb:MUT}}); rr=5; }
-  wn.getCell(rr+1,1).value='노란 칸은 사무실에서 시정 조치·담당·목표일을 기입하는 칸입니다.'; wn.getCell(rr+1,1).font=F({size:9,color:{argb:MUT}});
-  /* Chapter remarks */
-  const wr=wb.addWorksheet('Chapter remarks',{views:[{showGridLines:false}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
-  wr.columns=[6,40,90].map(w=>({width:w}));
-  wr.getCell('A1').value='Chapter remarks (장별 종합 비고)'; wr.getCell('A1').font=F({size:13,bold:true,color:{argb:NAVY}});
-  ['Ch','Chapter','Remark (비고)'].forEach((h,j)=>{ const cl=wr.getCell(3,1+j); cl.value=h; cl.font=F({bold:true,color:{argb:'FFFFFFFF'}}); cl.fill=fill(NAVY); cl.border=bd; cl.alignment={horizontal:'center'}; });
-  CH.forEach((c,k)=>{ const rw=4+k, txt=st.ch[c.n].remark||''; [c.n,c.en+' ('+c.ko+')',txt].forEach((x,j)=>{ const cl=wr.getCell(rw,1+j); cl.value=x; cl.border=bd; cl.font=F(); cl.alignment={vertical:'top',wrapText:true,horizontal:j===0?'center':'left'}; }); wr.getRow(rw).height=Math.max(30,Math.min(200,15*Math.ceil((txt.length||1)/110)+15)); });
-  /* Photos */
+  if(rr===HR+1){ wn.mergeCells(rr,1,rr,8); const c=wn.getCell(rr,1); c.value='부적합(No) 항목 없음 / No "No" answers in this checklist.'; c.font=F({color:{argb:MUT}}); c.alignment={horizontal:'center',vertical:'middle'}; for(let j=1;j<=8;j++) wn.getCell(rr,j).border=bd; wn.getRow(rr).height=28; rr++; }
+  outline(wn,HR,1,rr-1,8);
+  [['1) 파란 칸(시정 조치·담당·목표일)은 회사에서 기입','    Blue cells (corrective action, responsible, target date) are to be filled in by the office.'],['2) 상태는 Open / In progress / Closed 중 선택','    Select the status from Open / In progress / Closed.']].forEach((q,k)=>[0,1].forEach(i=>{ const rw=rr+1+k*2+i; wn.mergeCells(rw,1,rw,8); const c=wn.getCell(rw,1); c.value=q[i]; c.font=F({size:9.5,bold:true,color:{argb:i?NOTE:BLK}}); wn.getRow(rw).height=17; }));
+  if(rr>HR+1&&rows.some(o=>o.a.r==='no')) wn.dataValidations.add('G'+(HR+1)+':G'+(rr-1),{type:'list',allowBlank:true,formulae:['"Open,In progress,Closed"']});
+  /* ---------- Chapter remarks ---------- */
+  const wr=sheet('Chapter remarks',true);
+  const RW=[7,34,64,14,18]; wr.columns=RW.map(w=>({width:w}));
+  formHead(wr,RW,'장별 종합 비고','Chapter Remarks',false);
+  cellBox(wr,4,1,2,'선명 / Name of Vessel',true); cellBox(wr,4,3,3,vessel); cellBox(wr,4,4,4,'점검 기간',true); cellBox(wr,4,5,5,period,false,{size:9.5});
+  wr.getRow(4).height=27; outline(wr,4,1,4,5); wr.getRow(5).height=9.95;
+  wr.mergeCells(HR,3,HR,5); [['장\nCh',1],['장 명칭\nChapter',2],['비고\nRemark',3]].forEach(q=>hdrCell(wr.getCell(HR,q[1]),q[0])); for(let j=4;j<=5;j++){ wr.getCell(HR,j).fill=fill(GR); wr.getCell(HR,j).border=bd; } wr.getRow(HR).height=32;
+  CH.forEach((c,k)=>{ const rw=HR+1+k, txt=st.ch[c.n].remark||''; wr.mergeCells(rw,3,rw,5); const rv=[c.n,c.en+'\n'+c.ko,txt||'–'];
+    rv.forEach((x,j)=>{ const cl=wr.getCell(rw,1+j); cl.value=x; cl.font=F({size:j===2?10:9.5,bold:j<2,color:{argb:j===2&&!txt?MUT:BLK}}); cl.alignment={vertical:j===2?'top':'middle',wrapText:true,horizontal:j===0?'center':'left',indent:j?1:0}; });
+    for(let j=1;j<=5;j++) wr.getCell(rw,j).border=bd; wr.getRow(rw).height=fitH(rv,[7,34,96],14,36); });
+  outline(wr,HR,1,HR+CH.length,5);
+  /* ---------- Photos ---------- */
   if(layout.length){
-    const wp=wb.addWorksheet('Photos',{views:[{showGridLines:false}],pageSetup:{orientation:'portrait',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
-    wp.columns=[{width:2},{width:9},{width:80},{width:30}];
-    wp.getCell('B1').value='Attached photos and files (첨부 사진·PDF)'+partTxt; wp.getCell('B1').font=F({size:14,bold:true,color:{argb:NAVY}});
+    const wp=sheet('Photos',false);
+    const PW=[9,20,46,14,18]; wp.columns=PW.map(w=>({width:w}));
+    formHead(wp,PW,'첨부 사진·PDF','Attached Photos and Files'+partTxt,false);
+    cellBox(wp,4,1,2,'선명 / Name of Vessel',true); cellBox(wp,4,3,3,vessel); cellBox(wp,4,4,4,'점검 기간',true); cellBox(wp,4,5,5,period,false,{size:9.5});
+    wp.getRow(4).height=27; outline(wp,4,1,4,5); wp.getRow(5).height=9.95;
     layout.forEach(item=>{ const o=rows[item.ri];
-      wp.mergeCells(item.head,2,item.head,4); const h=wp.getCell(item.head,2); h.value=o.it.code+'  '+o.it.title+(o.it.tko?'  ·  '+o.it.tko:'')+(o.res?'   [ '+o.res+' ]':''); h.font=F({bold:true,size:11,color:{argb:'FFFFFFFF'}}); h.alignment={vertical:'middle'}; for(let j=2;j<=4;j++) wp.getCell(item.head,j).fill=fill(o.res==='No'?MAG:DEEP); wp.getRow(item.head).height=24;
+      wp.mergeCells(item.head,1,item.head,5); const h=wp.getCell(item.head,1); h.value=o.it.code+'  '+o.it.title+(o.it.tko?'  ·  '+o.it.tko:'')+(o.res?'   [ '+o.res+' ]':''); h.font=F({bold:true,size:10.5,color:{argb:o.res==='No'?RED:BLK}}); h.alignment={vertical:'middle',indent:1}; for(let j=1;j<=5;j++){ const x=wp.getCell(item.head,j); x.fill=fill(GR2); x.border={top:MD,bottom:th(),left:j===1?MD:undefined,right:j===5?MD:undefined}; } wp.getRow(item.head).height=24;
       item.blocks.forEach((b,i)=>{
-        wp.mergeCells(b.cap,3,b.cap,4); const c1=wp.getCell(b.cap,2); c1.value=(i+1)+'/'+item.blocks.length; c1.font=F({bold:true,color:{argb:DEEP}}); c1.alignment={horizontal:'center',vertical:'middle'};
-        const c2=wp.getCell(b.cap,3); c2.value=b.p.kind+' · '+b.p.name+'  —  '+b.p.ev; c2.font=F({size:9.5,color:{argb:MUT}}); c2.alignment={wrapText:true,vertical:'middle'}; wp.getRow(b.cap).height=30;
+        wp.mergeCells(b.cap,2,b.cap,5); const c1=wp.getCell(b.cap,1); c1.value=(i+1)+'/'+item.blocks.length; c1.font=F({bold:true}); c1.alignment={horizontal:'center',vertical:'middle'};
+        const c2=wp.getCell(b.cap,2); c2.value=b.p.kind+' · '+b.p.name+'  —  '+b.p.ev; c2.font=F({size:9.5,color:{argb:MUT}}); c2.alignment={wrapText:true,vertical:'middle'}; wp.getRow(b.cap).height=30;
         for(let q=0;q<b.nrows;q++) wp.getRow(b.img+q).height=15;
-        wp.addImage(imgId(b.p),{tl:{col:2.03,row:b.img-1+0.1},ext:{width:b.w,height:b.h},editAs:'oneCell'});
+        wp.addImage(imgId(b.p),{tl:{col:1.03,row:b.img-1+0.1},ext:{width:b.w,height:b.h},editAs:'oneCell'});
       });
-      const bk=wp.getCell(item.back,2); bk.value={text:'← Back to checklist (점검표로 돌아가기)',hyperlink:"#'Checklist'!B"+rowOf[item.ri]}; bk.font=F({color:{argb:LINK},underline:true});
+      const bk=wp.getCell(item.back,2); bk.value={text:'← 점검표로 돌아가기 / Back to checklist',hyperlink:"#'Checklist'!B"+rowOf[item.ri]}; bk.font=F({color:{argb:LINK},underline:true});
     });
   }
   /* machine-readable data (hidden) */
   const wd=wb.addWorksheet('_data'); wd.state='veryHidden';
   wd.addRow(['app','sire2-selfcheck-export','v2']);
-  wd.addRow(['meta',JSON.stringify({vessel,imo:session.imo,dateFrom:from,dateTo:to,exported:now.toISOString(),part:P.part,parts:P.parts})]);
+  wd.addRow(['meta',JSON.stringify({vessel,imo:session.imo,dateFrom:from,dateTo:to,exported:now.toISOString(),part:P.part,parts:P.parts,form:FORM_NO})]);
   wd.addRow(['code','result','pic','ev_done','ev_total','ev_json','remark','attachments']);
   rows.forEach(o=>wd.addRow([o.it.code,o.res,o.a.ric||'',o.done,o.total,JSON.stringify(o.a.ev||{}).slice(0,32000),o.a.remarks||'',o.atts.map(x=>x.k+':'+x.m.name).join(' | ')]));
   CH.forEach(c=>{ if(st.ch[c.n].remark) wd.addRow(['CH'+c.n,'','','','','','',st.ch[c.n].remark]); });
